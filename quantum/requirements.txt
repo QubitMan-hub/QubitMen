@@ -1,0 +1,6 @@
+# Versions this folder was tested with, on Python 3.14.
+qiskit==2.6.3
+qiskit-aer==0.18.4            # the simulator
+qiskit-ibm-runtime==0.53.0    # talks to IBM Quantum
+numpy>=2
+ziglang==0.17.1               # only for the tests: a C++ compiler from pip
