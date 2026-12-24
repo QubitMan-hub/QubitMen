@@ -1,0 +1,11 @@
+.tools/
+.venv/
+__pycache__/
+*.pyc
+.pio/
+build/
+*.gcode
+*.bgcode
+secrets.h
+.env
+*.blend1
