@@ -154,6 +154,10 @@ inline void drawGame(Screen& screen, Game& game, Face& face, uint8_t me, uint32_
         screen.medium("Not the same", 12);
         screen.small("Load the same results", 34);
         screen.small("into all three of us", 50);
+      } else if (game.stopReason == STOP_TWIN) {
+        screen.medium("Two of us", 12);
+        screen.small("have the same name:", 34);
+        screen.small(a, 50);
       } else screen.medium("Stopped", 32);
       break;
     default: showFace = true;

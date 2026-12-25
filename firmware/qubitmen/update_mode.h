@@ -42,7 +42,8 @@ class UpdateMode {
   void tick(uint32_t now) {
     server.handleClient();
     if (restartAt && (int32_t)(now - restartAt) >= 0) ESP.restart();
-    if (now - startedAt > 15 * 60 * 1000UL) ESP.restart();  // forgotten: back to normal
+    // An upload runs inside handleClient(), so startedAt can be later than now.
+    if ((int32_t)(now - startedAt) > 15 * 60 * 1000) ESP.restart();  // forgotten: back to normal
   }
 
  private:
@@ -66,9 +67,10 @@ class UpdateMode {
       if (good && Update.write(u.buf, u.currentSize) != u.currentSize) good = false;
     } else if (u.status == UPLOAD_FILE_END) {
       good = good && Update.end(true);  // also checks that the file is whole and for this chip
-    } else {
+    } else {  // the connection was lost
       Update.abort();
       good = false;
+      state = "failed, try again";
     }
   }
   void finish() {

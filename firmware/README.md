@@ -18,9 +18,14 @@ on real parts.
 
 ## Load the program
 
+**Never use USB and the battery together.** The brain board's USB socket is on top
+of the rack: pull out the back of the body to reach it. Before you plug in USB,
+unplug the battery and set the switch to OFF.
+
 1. Open `qubitmen/qubitmen.ino`.
 2. Tools > Board > **ESP32C3 Dev Module**.
-3. Tools > USB CDC On Boot > **Enabled**. Without this you see no text.
+3. Tools > USB CDC On Boot > **Enabled**. Without this the program does not
+   compile (the error names `setTxTimeoutMs`).
 4. Tools > Partition Scheme > **Minimal SPIFFS (1.9MB APP with OTA)**.
    Do this the first time too: update mode needs it.
 5. Tools > Port > choose the bot. Press Upload.
@@ -45,24 +50,52 @@ The bot starts again and remembers its name, also after new programs.
 | `name bo`   | sets the name |
 | `status`    | name, battery, sensors, stored results, problems |
 | `calibrate` | learns the magnet sensors. Do it with **no** bot nearby |
-| `test`      | tries every part, one by one |
+| `test`      | tries every part, one by one, at the next start from the battery |
 
 ## Bench test
 
-Do this **before** you close the body.
+Do this with the back still pulled out. The building steps are in the
+[booklets](../docs/BUILD.md). **Leave the servo arm OFF until the body is
+closed.** The booklet shows how to put it on in the middle.
 
-1. Do not put the servo arm on yet. The servo goes to its middle at start.
-   Switch on, wait three seconds, then push the arm on pointing straight ahead.
-2. With the bot switched **off** and USB plugged in, type `test`. The bot saves the
-   wish. **Unplug USB**, then switch the bot on: it tries screen, light, speaker,
-   servo, head, belly (Eve: right side), magnets, battery and radio, and writes on
-   its screen what to check. USB and battery power are never used together.
-3. `PLEASE CHECK` means that part did not answer. Look at its wires first.
-4. When all three are built, put each one alone on the table and type `calibrate`.
+First from USB, with the battery **unplugged** and the switch **OFF**:
+
+1. Plug in USB. The screen, touch pads, light and magnet sensors work now. The
+   servo and the speaker do not: they only get power from the battery. The
+   screen says `No battery` now and then. All of that is right.
+2. Type `calibrate`, with no other bot and no loose magnets nearby. The magnet
+   sensors must already be glued in their places. If it answers `NOT saved: a
+   magnet sensor does not answer`, the face is not plugged in or a sensor wire is
+   loose.
+3. Type `test`. The bot saves the wish.
+
+Then from the battery:
+
+4. **Unplug USB.** Only then plug in the battery and switch on. The saved test
+   runs by itself, once.
+5. Do what the screen says. It tries the screen, light, speaker, servo (watch its
+   small shaft), head, belly (Eve: right side), magnets, battery and radio. For
+   the magnets, wait until the screen asks. The arrow shows the side. Hold a loose
+   magnet there, or push another bot against it until the sides **touch**. One side
+   is tested at a time. If the wrong side answers, the two sensors are swapped. Eve
+   has no magnet sensors and skips this.
+6. At the end the screen says `All good`, or `Check these` and the names of the
+   parts. Look at their wires first. Light, speaker and servo cannot answer:
+   there you must look and listen.
+
+To run the test again: switch off, unplug the battery, and start again at step 1.
+
+If the bot runs from the battery but says `No battery`, or the saved test does not
+start, check the two 100 k resistors and the wire to GPIO0. Until that works, the
+bot cannot see when the battery is empty, and cannot protect it.
 
 If the picture is upside down, set `SCREEN_UPSIDE_DOWN` to 1 in `pins.h`.
-If the bots do not notice each other, look at the numbers in the magnet test and
-change `NEAR_MV` and `AWAY_MV` in `parts.h`.
+If the bots do not notice each other, go back to USB (battery unplugged, switch
+OFF). Type `status` with and without another bot next to it, and compare the
+magnet number with the rest number. We expect 50 to 90 mV of difference with the
+sides touching (calculated, not measured); the bot reacts from 40 mV. Then change
+`NEAR_MV` and `AWAY_MV` in `parts.h`. Switch each bot on while it stands alone.
+If a bot says `Two of me!`, two bots have the same name: give one a new name.
 
 ## What each touch does
 
@@ -103,9 +136,9 @@ experiment each qubit is asked only its own letter.
 
 **Spy Check** needs Ally and Bo. If Eve is switched on, her screen asks whether
 she sits between them: tap her head for no, her side for yes. You tell her, because the
-magnet sensors cannot tell Eve from another bot. Ally and Bo then compare
-60 stored pairs. When both were asked the same question (Z or X) their answers
-should agree. More than 11 percent wrong means: somebody listened, throw the key
+magnet sensors cannot tell Eve from another bot. Ally and Bo then play
+60 stored pairs. In about half of them both were asked the same question (Z or X).
+Only those are compared, and their answers should agree. More than 11 percent wrong means: somebody listened, throw the key
 away. By chance the alarm is wrong now and then. A real system would compare only
 some of the bits and keep the others secret; here all are shown.
 
@@ -123,7 +156,8 @@ New results are part of the program, so you load a new program file.
    when the power comes on may not feel it. If so, let go and touch again.)
 3. The screen shows a Wi-Fi name and a password. The password is new every time.
 4. Join that Wi-Fi with a phone or computer. Open `http://192.168.4.1`.
-5. Choose the file and press **Load it**. The bot starts again by itself.
+5. Choose the file and press **Load it**. This takes a while. If it worked, the
+   bot starts again by itself. If not, the screen says `failed, try again`.
 6. Do the same with the other two.
 
 If a wrong or broken file is loaded, the old program stays. After 15 minutes the
@@ -132,8 +166,9 @@ bot leaves update mode. To leave earlier, switch it off and on.
 ## Battery
 
 Below 3.55 V the bot gets sleepy and asks to be charged. Below 3.40 V it goes to
-deep sleep to protect the battery. Charge it, then touch its head. A sleeping bot
-still uses a little power, so switch it off if you put it away.
+deep sleep. Then switch it off soon: the servo, light, sensors and booster still
+use a little power. Charge it switched **off**, then switch it on again. (If you
+left it switched on, a touch on its head wakes it.)
 
 ## Tests on a computer
 
@@ -142,4 +177,6 @@ still uses a little power, so switch it off if you put it away.
 
 This tests the rules, messages (also broken ones), the counting of results and
 whole games between three pretend bots whose radio loses up to 30 percent of the
-messages. It also draws every face into `build/faces/`.
+messages. Then it runs the whole program on a pretend board: the bench test with
+broken parts, update mode, and whether every text fits on the screen. It also
+draws every face into `build/faces/`.

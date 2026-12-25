@@ -92,7 +92,7 @@ bool noteShown(uint32_t now) { return (int32_t)(noteUntil - now) > 0; }
 // ---------- Everyday life, when no game is running ----------
 uint32_t lastTouch = 0, moodAt = 0, moodEnd = 0, turnAt = 15000, turnBack = 0, fibAt = 0, cardSince = 0;
 uint32_t calibrateAt = 1, batteryNoteAt = 0, sleepAt = 0, senseAt = 0;
-bool cardOpen = false;
+bool cardOpen = false, radioOk = false;
 Mood briefMood = CALM;
 
 void feel(Mood m, uint32_t ms) { briefMood = m; moodEnd = millis() + ms; }
@@ -159,15 +159,18 @@ void idleLife(uint32_t now) {
 }
 
 // ---------- Feeling a neighbour ----------
+void learnRest() {  // how the magnet sensors feel with nobody near
+  calibrateAt = 0;
+  hallLeft.calibrate(flash.getInt("hallL", 0));
+  hallRight.calibrate(flash.getInt("hallR", 0));
+}
+
 void senseNeighbours(uint32_t now) {
   bool still = servo.idle() && fabsf(servo.angle()) < 1 && now - servo.stillSince > 400;
   if (!still || now - senseAt < 250) return;
   senseAt = now;
   if (calibrateAt) {
-    if ((int32_t)(now - calibrateAt) < 0) return;
-    calibrateAt = 0;
-    hallLeft.calibrate(flash.getInt("hallL", 0));
-    hallRight.calibrate(flash.getInt("hallR", 0));
+    if ((int32_t)(now - calibrateAt) >= 0) learnRest();
     return;
   }
   bool left = hallLeft.neighbour, right = hallRight.neighbour;
@@ -253,9 +256,10 @@ void drawScreen(uint32_t now) {
 }
 
 // ---------- Bench test: type "test" on USB and follow the words ----------
-// The servo and the speaker only get power from the battery, and USB must not be
-// plugged in while the battery is on. So without battery power "test" is saved,
-// and runs by itself the next time the bot is switched on.
+// The servo and the speaker only get power from the battery, and USB and battery
+// are never used together. So on USB "test" is only saved, and it runs by itself
+// the next time the bot is switched on with its battery. Nobody can read USB
+// then: everything the builder must know has to be on the screen.
 int benchStep = -1;
 char benchFaults[22] = "";  // shown on the screen at the end
 uint32_t benchAt = 0;
@@ -302,7 +306,8 @@ void bench(uint32_t now) {
       break;
     case 4:
       if (first) { Serial.println("  tap my HEAD"); say("Tap my head", "10 seconds", 10000); }
-      if (head.down || age > 10000) { report("head", head.down); next = true; }
+      // It must feel a new touch: a pad that is stuck is "down" all the time.
+      if (head.pressed || age > 10000) { report("head", head.pressed); next = true; }
       break;
     case 5:
       if (first) {
@@ -311,33 +316,62 @@ void bench(uint32_t now) {
         Serial.printf("  %s\n", tap);
         say(tap, "10 seconds", 10000);
       }
-      if (belly.down || age > 10000) { report("belly", belly.down); next = true; }
+      if (belly.pressed || age > 10000) { report(secondPad(me), belly.pressed); next = true; }
       break;
     case 6: {
       if (me == EVE) { next = true; break; }
-      static uint32_t printed = 0;
-      static int most = 0;
-      if (first) { Serial.println("  magnets: hold another bot next to me"); say("Magnets", "bring a friend", 10000); most = 0; }
-      if (now - printed > 1000) {
-        printed = now;
-        int l = me == BO ? hallLeft.read() : 0, r = hallRight.read();
-        Serial.printf("    left %d mV (rest %d)   right %d mV (rest %d)\n", l, hallLeft.baseline, r, hallRight.baseline);
-        most = max(most, max(me == BO ? abs(l - hallLeft.baseline) : 0, abs(r - hallRight.baseline)));
+      static uint32_t readAt = 0, askedAt = 0;
+      static bool rightSide = false, good = true;
+      // One side at a time, so that two swapped sensors are noticed.
+      auto ask = [&](bool right) {
+        rightSide = right;
+        askedAt = readAt = now;
+        hallLeft.watch(); hallRight.watch();
+        Serial.printf("  magnets: hold another bot against my %s side\n", right ? "right" : "left");
+        say("Magnets", right ? "friend here  --->" : "<---  friend here", 15000);
+      };
+      if (first) {
+        if (calibrateAt) learnRest();  // now, before the friend comes
+        good = true;
+        ask(me != BO);
       }
-      if (age > 10000) { report("magnets", most > Hall::NEAR_MV); next = true; }
+      if (now - readAt < 250) break;
+      readAt = now;
+      bool left = hallLeft.changed(), right = hallRight.changed();
+      if (hallLeft.used) Serial.printf("    left  %d mV\n", hallLeft.value);
+      Serial.printf("    right %d mV\n", hallRight.value);
+      bool felt = rightSide ? right : left;
+      if (!felt && now - askedAt < 12000) break;
+      if (!felt) {
+        good = false;
+        if (me == BO && (left || right)) Serial.println("    The other side felt it. Are the two sensors swapped?");
+      }
+      if (!rightSide) { ask(true); break; }
+      report("magnets", good);
+      next = true;
       break;
     }
     case 7:
-      Serial.printf("  battery  %.2f V %s\n", Battery::read(), battery.found() ? "" : "(no battery: running from USB?)");
-      next = true;
+      if (first) {
+        float volts = Battery::read();
+        char line[24];
+        snprintf(line, sizeof line, "Battery %.2f V", volts);
+        say(line, "3.4 to 4.2 is right", 3000);
+        report("battery", volts > Battery::EMPTY_V && volts < 4.5f);  // much more: a resistor is loose
+      }
+      next = age > 3000;
       break;
-    case 8: {
-      char names[24];
-      showNames(names, sizeof names, game.presentMask(now));
-      Serial.printf("  radio    I hear: %s (myself included)\nDone.\n", names);
+    case 8:
+      if (first) {
+        char names[24];
+        showNames(names, sizeof names, game.presentMask(now) & ~(1 << me));
+        report("radio", radioOk);
+        say("I hear", names[0] ? names : "no other bot", 3000);
+      }
+      if (age < 3000) break;
+      Serial.println("Done.");
       say(benchFaults[0] ? "Check these" : "All good", benchFaults[0] ? benchFaults : "test finished", 15000);
       next = true;
-    }
   }
   if (next) benchStep = benchStep == 8 ? -1 : benchStep + 1;
   if (benchStep < 0) entered = -1;
@@ -369,13 +403,17 @@ void command(String line, uint32_t now) {
     if (battery.found()) { benchStep = 0; game.phase = PH_IDLE; cardOpen = false; }
     else {
       flash.putBool("test", true);
-      Serial.println("Saved. Now unplug USB, then switch me on: the test runs by itself on my screen.");
+      Serial.println("Saved. Now unplug USB, plug in the battery and switch me on. The test runs by itself, on my screen.");
     }
   }
   else if (line == "calibrate") {
     if (!servo.idle() || fabsf(servo.angle()) > 1) { Serial.println("I am turning. Try again in a moment."); return; }
     hallLeft.calibrate(0);
     hallRight.calibrate(0);
+    if (!hallLeft.connected() || !hallRight.connected()) {
+      Serial.println("NOT saved: a magnet sensor does not answer. Is the face plugged in?");
+      return;
+    }
     if (hallLeft.used) flash.putInt("hallL", hallLeft.baseline);
     if (hallRight.used) flash.putInt("hallR", hallRight.baseline);
     Serial.println("Saved: this is how it feels when nobody stands next to me.");
@@ -433,8 +471,10 @@ void watchBattery(uint32_t now) {
     sleepAt = now + 3500;
   }
   if (sleepAt && (int32_t)(now - sleepAt) >= 0) sleepNow();
-  if (battery.low() && !sleepAt && game.phase == PH_IDLE && (int32_t)(now - batteryNoteAt) >= 0) {
-    say("Battery low", "please charge me", 3000);
+  bool tell = !sleepAt && benchStep < 0 && game.phase == PH_IDLE && (int32_t)(now - batteryNoteAt) >= 0;
+  if (tell && (battery.low() || !battery.found())) {
+    if (battery.found()) say("Battery low", "please charge me", 3000);
+    else say("No battery", "only normal on USB", 3000);  // or the two 100 k resistors at GPIO0 are not connected
     batteryNoteAt = now + 60000;
   }
 }
@@ -494,13 +534,15 @@ void setup() {
   screen.begin(me);
   light.begin();
   face.begin(me, esp_random());
-  if (!radioBegin()) Serial.println("The radio did not start.");
+  radioOk = radioBegin();
+  if (!radioOk) Serial.println("The radio did not start.");
   uint32_t now = millis();
   game.begin(&thisBot, me, now);
   lastTouch = now;
   moodAt = now + 8000;
   servo.turn(0);  // find the middle
   calibrateAt = now + 1500;
+  batteryNoteAt = now + 3500;  // after my name
   say(BOT_NAMES[me], QM_IS_REAL ? "REAL stored results" : "SIMULATED results", 3000);
   speaker.play(HELLO_TUNE);
   Serial.printf("QubitMen: I am %s. Type help.\n", BOT_NAMES[me]);
@@ -551,7 +593,7 @@ void loop() {
   game.tick(now);
   followGame(now);
   if (game.phase == PH_IDLE && !benchOn) idleLife(now);
-  if (game.twin && game.phase == PH_IDLE && !noteShown(now) && now % 20000 < 50) say("Two of me!", "name one over USB", 3000);
+  if (game.twin && !benchOn && game.phase == PH_IDLE && !noteShown(now) && now % 20000 < 50) say("Two of me!", "name one over USB", 3000);
 
   // Servo and speaker take turns.
   servo.allowed = !speaker.busy();

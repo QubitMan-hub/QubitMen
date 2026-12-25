@@ -117,8 +117,8 @@ struct Room {
   int loss, asks = 0, mixed = 0;  // loss in percent
   struct Air { int to; uint32_t at; Msg m; };
   std::deque<Air> air;
-  explicit Room(int lossPercent) : loss(lossPercent) {
-    for (int i = 0; i < 3; i++) { bot[i].id = i; bot[i].room = this; bot[i].g.begin(&bot[i], i, now); }
+  explicit Room(int lossPercent, std::vector<int> names = {ALLY, BO, EVE}) : loss(lossPercent) {
+    for (int i = 0; i < 3; i++) { bot[i].id = i; bot[i].room = this; bot[i].g.begin(&bot[i], names[i], now); }
   }
   void run(uint32_t ms, int spyTap = 0) {
     for (uint32_t end = now + ms; now < end; now += 10) {
@@ -225,11 +225,42 @@ void testGames() {
   }
 }
 
+void testTwins() {
+  for (int kind : {0, 1})
+    for (int starter : {0, 1}) {  // two Allys and Bo: no game, and the screens say why
+      Room r(0, {ALLY, BO, ALLY});
+      r.run(4000);
+      CHECK(r.bot[0].g.twin && r.bot[2].g.twin && !r.bot[1].g.twin);
+      startGame(r, starter, kind);
+      r.run(1000);
+      for (auto& b : r.bot) {
+        if (b.id == 2 && starter == 0) continue;  // did not hear that the other Ally wanted to play
+        CHECK(b.g.phase == PH_STOPPED && b.g.stopReason == STOP_TWIN && b.g.stopBots == 1 << ALLY);
+      }
+      r.run(10000);
+      for (auto& b : r.bot) CHECK(b.g.phase == PH_IDLE);
+      // One of them gets a new name and starts again: the warning goes away, and the game runs.
+      r.bot[2].g = Game();
+      r.bot[2].g.begin(&r.bot[2], EVE, r.now);
+      r.run(6000);
+      for (auto& b : r.bot) CHECK(!b.g.twin);
+      startGame(r, starter, kind);
+      while (r.bot[1].g.phase != PH_DONE && r.now < 400000) r.run(100);
+      for (auto& b : r.bot) CHECK(b.g.phase == PH_DONE && !b.g.twin);
+    }
+  Room r(0, {ALLY, BO, BO});  // two Bos: Spy Check may run or stop, but must come to an end
+  r.run(4000);
+  startGame(r, 0, 1);
+  r.run(100000);
+  for (auto& b : r.bot) CHECK(b.g.phase == PH_IDLE);
+}
+
 int main() {
   testRules();
   testMessages();
   testShots();
   testGames();
+  testTwins();
   printf(failures ? "%d checks FAILED\n" : "all tests passed\n", failures);
   return failures != 0;
 }

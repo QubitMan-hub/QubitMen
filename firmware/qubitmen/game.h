@@ -19,7 +19,7 @@ const uint8_t SPY_ROUNDS = 60;   // about half can be compared
 
 enum Mode : uint8_t { MELD_PEOPLE, MELD_BOTS, SPY };
 enum Phase : uint8_t { PH_IDLE, PH_MENU, PH_CALLING, PH_READY, PH_QUESTION, PH_ANSWERED, PH_RESULT, PH_DONE, PH_STOPPED };
-enum StopReason : uint8_t { STOP_MISSING, STOP_LOST, STOP_SLOW, STOP_USER, STOP_DATA };
+enum StopReason : uint8_t { STOP_MISSING, STOP_LOST, STOP_SLOW, STOP_USER, STOP_DATA, STOP_TWIN };
 
 // Flags in the `a` byte of a RESULT or DONE message.
 const uint8_t OUT_WIN = 1;       // Mind-Meld: round won.  Spy Check: answers agree
@@ -83,7 +83,7 @@ class Game {
 
   void receive(const Msg& m, uint32_t now) {
     if (m.from > 2) return;
-    if (m.from == me) { twin = true; return; }
+    if (m.from == me) { twin = true; twinAt = now; return; }
     if (present(m.from, now) && !isFresh(m.seq, lastSeq[m.from])) return;
     heard[m.from] = true;
     lastHeard[m.from] = now;
@@ -136,6 +136,7 @@ class Game {
   }
 
   void tick(uint32_t now) {
+    if (twin && now - twinAt > 4000) twin = false;  // it is gone, or has a new name
     if ((int32_t)(now - helloAt) >= 0) {
       helloAt = now + 1000 + world->random() % 200;
       Msg m;
@@ -167,7 +168,7 @@ class Game {
   uint32_t lastHeard[3] = {0, 0, 0};
   uint16_t lastSeq[3] = {0, 0, 0}, dataOf[3] = {0, 0, 0};
   uint8_t neighboursOf[3] = {0, 0, 0};
-  uint32_t helloAt = 0, phaseAt = 0, callAt = 0, answerAt = 0, leaderAt = 0;
+  uint32_t helloAt = 0, phaseAt = 0, callAt = 0, answerAt = 0, leaderAt = 0, twinAt = 0;
   uint8_t wanted = 0, readyBit = 0;
   uint16_t game = 0, finished = 0;                    // number of this game, and of the last one that ended
   int prepared = -1, asked = -1, shown = -1;          // rounds already handled, so repeats do no harm
@@ -288,7 +289,9 @@ class Game {
       do game_ = (uint16_t)world->random(); while (game_ == finished || game_ == game);
       mode_ = m.a ? SPY : MELD_PEOPLE;
       round_ = 0; points[0] = points[1] = 0; spy = 0;
-      if (missing) announce(M_STOP, STOP_MISSING, missing, 0, L_END, now);
+      // Two bots with the leader's name would both lead, and the game would hang.
+      if (twin) announce(M_STOP, STOP_TWIN, 1 << me, 0, L_END, now);
+      else if (missing) announce(M_STOP, STOP_MISSING, missing, 0, L_END, now);
       else if (wrongData) announce(M_STOP, STOP_DATA, 0, 0, L_END, now);
       else prepare(now);
       return;

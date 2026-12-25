@@ -81,7 +81,7 @@ class Speaker {
   void tick(uint32_t now) {
     if (!attached) {
       if (!next || !allowed) {
-        if (next && now - waitingSince > 1500) next = nullptr;  // too late to make sense
+        if (next && (int32_t)(now - waitingSince) > 1500) next = nullptr;  // too late to make sense
         return;
       }
       attached = ledcAttachChannel(PIN_SPEAKER, 1000, 10, 2);  // channel 2: not on the servo's timer
@@ -157,7 +157,9 @@ class Battery {
   static constexpr float LOW_V = 3.55f, EMPTY_V = 3.40f, NONE_V = 2.50f;
   float volts = 0;
   // Below NONE_V there is no battery at all: the board runs from USB on the bench.
-  bool found() const { return volts > NONE_V; }
+  // USB and battery are never used together. A computer on the USB socket means: no battery.
+  // (A brain that is not in its board yet reads nonsense on this pin.)
+  bool found() const { return !Serial.isPlugged() && volts > NONE_V; }
   bool low() const { return found() && volts < LOW_V; }
   bool empty() const { return emptyCount >= 5; }
   static float read() {
@@ -184,15 +186,19 @@ class Battery {
 // ---------- Magnetic sensor: is somebody standing next to me? ----------
 class Hall {
  public:
-  static const int NEAR_MV = 90, AWAY_MV = 50;  // change these if the bots do not notice each other
+  // A neighbour's magnet (8 x 3 mm, N35) adds about 85 mV when the bots touch and
+  // 58 mV at 2 mm. Warming up moves the rest value by 10 to 20 mV: do not go below 35 and 20.
+  static const int NEAR_MV = 40, AWAY_MV = 22;
   Hall(uint8_t pin) : pin(pin) {}
   bool used = false, neighbour = false;
   int baseline = 0, value = 0;
   int read() const {
     int sum = 0;
-    for (int i = 0; i < 16; i++) sum += analogReadMilliVolts(pin);
-    return sum / 16;
+    for (int i = 0; i < 64; i++) sum += analogReadMilliVolts(pin);
+    return sum / 64;
   }
+  // A connected sensor rests near 1650 mV and its own magnet moves it by about 300 mV.
+  bool connected() const { return !used || (value > 500 && value < 2800); }
   // `saved` is what "calibrate" stored earlier, 0 if never. If today's value is
   // very different, a neighbour is probably there already: trust the saved one.
   void calibrate(int saved) {
@@ -207,7 +213,16 @@ class Hall {
     if (change > NEAR_MV) neighbour = true;
     if (change < AWAY_MV) neighbour = false;
   }
+  // For the bench test. A dead sensor never changes, so wait for a change.
+  void watch() { restNow = read(); most = 0; }
+  bool changed() {
+    if (!used) return true;
+    value = read();
+    most = max(most, abs(value - restNow));
+    return most > NEAR_MV;
+  }
 
  private:
   uint8_t pin;
+  int restNow = 0, most = 0;
 };
