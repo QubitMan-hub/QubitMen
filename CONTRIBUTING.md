@@ -51,6 +51,8 @@ pip install -r quantum/requirements.txt
 python quantum/test_quantum.py                    # circuits, scores and the stored results
 ```
 
+The first test that needs the C++ compiler prints nothing for some minutes: the compiler prepares its own library once. After that it takes about two minutes.
+
 Python code is formatted with `black` (settings in `pyproject.toml`).
 
 ## Please keep
