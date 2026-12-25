@@ -9,7 +9,7 @@ labels: ""
 
 **What did you expect, and what happened?**
 
-**Which day did you download the files?**
+**Which release do you use, or which day did you download the files?** (for example: v1.0)
 
 **What did you use?** (printer and plastic, and the shop of the part if it does not fit)
 

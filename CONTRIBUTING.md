@@ -4,6 +4,8 @@
 
 Nobody has built these yet. A [build report](https://github.com/QubitMan-hub/QubitMen/issues/new/choose) helps the next builder, also if it did not work. Say which bot, which step, what you expected and what happened. A photo says a lot.
 
+Did you find something dangerous, such as a battery that gets hot, or a way to misuse update mode? Then [tell us privately](https://github.com/QubitMan-hub/QubitMen/security/advisories/new) first (you need a GitHub account). Nobody else sees it unless we publish it.
+
 ## Set up
 
 Python 3.14 on Windows 11 is what we use. Other systems should work, but we have not tried them.

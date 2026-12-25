@@ -21,7 +21,7 @@ If this is your first bot, start with **Ally or Bo**. Eve is the smallest and th
 
 ## The steps
 
-**1. Download everything.** On the [project page](https://github.com/QubitMan-hub/QubitMen), press *Code*, then *Download ZIP*, and unpack it.
+**1. Download everything.** On the page of the [latest release](https://github.com/QubitMan-hub/QubitMen/releases/latest), under *Assets*, press *Source code (zip)*, and unpack it. Use this one folder until your bot is finished, so that the files and the booklet belong together.
 
 **2. Buy the few parts that decide the fit.** One motor, one charger, one rocker switch, two magnets, the M2 x 6 screws and the screen of the bot you build first (1.3 inch for Ally, 0.96 inch for Bo and Eve), from the [parts list](BOM.md). Copies of the same part differ between shops.
 
