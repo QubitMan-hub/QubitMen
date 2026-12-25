@@ -4,11 +4,13 @@ Three small desk robots that play games with stored results from quantum circuit
 
 ![Ally, Bo and Eve](images/group.png)
 
-| | Looks | Character | Size (W x H x D) |
+| | Looks | Character | Size in mm |
 |---|---|---|---|
-| **Ally** | tall, white | wide awake, answers first | 70 x 113 x 60 mm |
-| **Bo** | wide, blue-grey | half asleep, answers when ready | 104 x 79 x 60 mm |
-| **Eve** | small, orange | always listening | 62 x 70 x 60 mm |
+| **Ally** | tall, white | wide awake, answers first | 70 x 113 x 60 |
+| **Bo** | wide, blue-grey | half asleep, answers when ready | 104 x 79 x 60 |
+| **Eve** | small, orange | always listening | 62 x 70 x 60 |
+
+Sizes are width x height x depth.
 
 > **This is a new design that nobody has built yet.** Everything was checked on a computer. If you build one, you are the first: start with one bot, and please [tell us how it went](https://github.com/QubitMan-hub/QubitMen/issues/new/choose).
 
@@ -22,9 +24,9 @@ They also have moods, react to touch and turn on their feet. Ally and Bo notice 
 
 ## Build your own
 
-| | |
+| For all three | |
 |---|---|
-| Cost | about ₹7,240 for all three, with 12% spare ([parts list](docs/BOM.md), prices from Indian shops) |
+| Cost | about ₹7,240, with 12% spare ([parts list](docs/BOM.md), prices from Indian shops) |
 | 3D printer | any with a 220 x 220 mm bed; 359 g of PLA, about 34 hours at ordinary speed |
 | Skills | soldering through holes and onto small modules, using a multimeter |
 | Circuit board | made by a factory from [one zip file](hardware/brain_board) |
