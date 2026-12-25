@@ -15,7 +15,7 @@ from datetime import datetime
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from qiskit_ibm_runtime.exceptions import RuntimeJobFailureError
+from qiskit_ibm_runtime.exceptions import IBMRuntimeError, RuntimeJobFailureError
 from qiskit_ibm_runtime.fake_provider import FakeOslo
 
 import run_ibm
@@ -139,6 +139,10 @@ def test_sending_a_job():
         assert "already waiting" in run()
         assert sampler.return_value.run.call_count == 1
         assert sampler.return_value.options.max_execution_time == 60
+
+        # The internet drops while waiting: the job is not lost either.
+        job.result.side_effect = IBMRuntimeError("no connection")
+        assert "--collect" in run("--collect").splitlines()[-1] and waiting.exists()
 
         # A job that failed at IBM must not block the next one.
         job.result.side_effect = RuntimeJobFailureError("chip went offline")

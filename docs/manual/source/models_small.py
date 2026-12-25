@@ -4,16 +4,10 @@ from models import *
 import os
 
 sys.path.insert(0, os.environ.get("QM_CAD", str(ROOT / "hardware/cad")))
-YM, HORN, CB1, CH_Y, SW, SPK_Y, BOOST_X, DOORZ = (
-    11.0,
-    9.3,
-    13.0,
-    20.7,
-    (-7.0, 12.8),
-    28.4,
-    -7.0,
-    8.1,
-)  # as in qubitmen.py
+import qubitmen as CAD
+
+YM, HORN, CB1, CH_Y, SPK_Y, BOOST_X = CAD.YM, CAD.HORN, CAD.CB[1], CAD.CH_Y, CAD.SPK_Y, CAD.BOOST_X
+SW, DOORZ = (CAD.SW_X, CAD.SW_Y), CAD.ZR + 0.1
 ZB, ZI = -30.0, -27.0
 
 

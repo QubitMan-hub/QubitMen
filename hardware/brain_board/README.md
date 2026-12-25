@@ -37,10 +37,14 @@ Where each part goes is in chapter 1 of the [booklets](../../docs/BUILD.md).
 
 ## Change it
 
+In the main folder:
+
 ```
-pip install -r requirements.txt               # in the main folder
-python hardware/brain_board/board.py          # add the word route to find new paths
+pip install -r requirements.txt
+python hardware/brain_board/board.py
 python hardware/brain_board/check_board.py
 ```
 
-Always run `check_board.py` before you order.
+Did you move a part or change a connection? Then `board.py` must find new paths for the copper lines: write `route` after it. This replaces `lines.txt`.
+
+Always run `check_board.py` before you order. It checks the connections, gaps, holes and the openings in the paint. It cannot know the real parts: compare the places of their legs in `parts.py`, and the printed words, with your parts by eye.

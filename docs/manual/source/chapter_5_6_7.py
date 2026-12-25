@@ -93,7 +93,7 @@ def chapter5(B, bot):
     s1 = Step(
         Pic([sh, vi.move((0, 0, 34))], new=["visor"], arrows=[(c + (0, 0, 32), c + (0, 0, 6))], yaw=-30, pitch=18),
         [("shell", 1), ("visor", 1)],
-        "**No glue yet.** The visor must sink in flat. Then lay a screen into it from behind: the glass must sink in too.",
+        "**No glue yet.** The visor must sink in flat. Then lay a screen into it from behind: the glass must sink in too. Dark film (optional): lay it on the glass before you clip the screen in.",
         inset=[
             Pic(
                 vb
@@ -350,7 +350,7 @@ def chapter5(B, bot):
                 + [((-15, b.top + 3, -19), "ribbon:|leave free", *((30, -1) if bot != "bo" else (24, 2)))],
             ),
             [],
-            f"Tape the flat end of the ribbon onto the {'two screens' if bot == 'bo' else 'screen'}. Press all wires flat against the front and the walls and tape them too. The **ribbon** comes out at the back, red edge on the **right**.",
+            f"Tape the flat end of the ribbon onto the {'two screens' if bot == 'bo' else 'screen'}. Press all wires flat against the front and the walls and tape them too. The **ribbon** comes out at the back, red edge on the **right**, seen from behind.",
             check="Nothing lies over the four screw posts or in the slot at the bottom.",
             inset=[
                 Pic(
@@ -678,7 +678,7 @@ def chapter7(B, bot):
                 ["Waiting", "-", "-", "-", "stop the game"],
             ],
         )
-        + '<div class="card" style="margin-top:5mm"><b>Mind-Meld</b> (all three bots). Three people, one at each bot. Agree on a plan, then no more talking. Each bot shows X or Y. Tap head for 0, second pad for 1. <b>XXX</b>: you win with an even number of ones. <b>XYY, YXY, YYX</b>: with an odd number. People win at most 75 % on average. Then the bots play from their stored quantum results.</div><div class="card" style="margin-top:4mm"><b>Spy Check</b> (Ally and Bo). They play 60 stored pairs and compare about half. Put Eve between them: she listens in, and the errors jump above 11 %.</div><div class="card" style="margin-top:4mm"><b>Honest:</b> there are no qubits in this bot. It replays stored results. Today they are <b>SIMULATED</b> and the screen says so, until you load results from a real quantum computer.</div></div></div>'
+        + '<div class="card" style="margin-top:5mm"><b>Mind-Meld</b> (all three bots). Three people, one at each bot. Agree on a plan before you start, then no more talking. The bots wait 2 minutes at most. Each bot shows X or Y. Tap head for 0, second pad for 1. <b>XXX</b>: you win with an even number of ones. <b>XYY, YXY, YYX</b>: with an odd number. People win at most 75 % on average. Then the bots play from their stored quantum results.</div><div class="card" style="margin-top:4mm"><b>Spy Check</b> (Ally and Bo). They play 60 stored pairs and compare about half. Is Eve on? She asks if she sits between them: tap her side for yes, her head for no. If yes, she listens in, and the errors jump above 11 %.</div><div class="card" style="margin-top:4mm"><b>Honest:</b> there are no qubits in this bot. It replays stored results. Today they are <b>SIMULATED</b> and the screen says so, until you load results from a real quantum computer.</div></div></div>'
     )
     B.raw(
         f'<div class="bagtag">{B.bag}</div>{B.head("Care")}<div style="display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin-top:5mm">'
@@ -696,7 +696,7 @@ def chapter7(B, bot):
                 ),
                 (
                     "New program",
-                    "Open the bot. Switch OFF, battery plug **apart**. Only then the USB cable into the brain.",
+                    "**Without opening:** switch ON, then within 5 seconds one hand on each pad, for a second. Follow the screen (firmware/README.md, Update mode). **By cable:** open the bot, switch OFF, battery plug **apart**. Only then the USB cable into the brain.",
                 ),
                 (
                     "Stop at once if",
@@ -722,6 +722,10 @@ def chapter7(B, bot):
                 [
                     "Nothing at all, but the battery is new",
                     "Switch OFF. Charging cable into the back for 2 seconds, pull it out. Switch ON. (The charger board sleeps after a battery is plugged in.)",
+                ],
+                [
+                    "Something gets warm on USB",
+                    f"USB out at once. Do the beep test again (chapter 2, step {B.load - 1}). Look at GND and VCC on YOUR screen, the stripes of the diodes and the minus side of the big can.",
                 ],
                 [
                     "Works from USB, not from the battery",
@@ -756,7 +760,10 @@ def chapter7(B, bot):
                 ],
                 ["Motor turns round and round", "It is a 360 degree motor. You need the 180 degree type."],
                 ['"No battery" while it runs on battery', "The two 100k resistors on the brain board."],
-                ['"Two of me!"', "Two bots have the same name. USB, type  name " + bot + "."],
+                [
+                    '"Two of me!"',
+                    "Two bots have the same name. A bot that was never named calls itself Ally. Open the one that is NOT Ally, battery plug apart, USB in, type  name bo  or  name eve.",
+                ],
                 *(
                     []
                     if bot == "eve"

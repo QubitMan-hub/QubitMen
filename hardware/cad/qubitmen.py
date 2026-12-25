@@ -81,6 +81,8 @@ T = 2.0  # wall
 LID = 3.0  # back cover thickness
 FIT = 0.3  # clearance per side for parts that slide together
 PILOT = 1.8  # hole for an M2 self-tapping screw in PLA (check with the fit test)
+MAGNET_R = 4.15  # radius of the magnet pockets
+LENS_R = 5.15  # radius of the lens where it slides into the light tube
 MAG_Y = 27.0  # all magnets sit at this height, so any two bots meet face to face
 # screens: board w, h, thickness | glass w, h, thickness | lit area w, h | lit centre above board centre
 OLED = {
@@ -270,7 +272,7 @@ class Bot:
         for x, y in b.posts:
             s -= cz(x, y, PILOT / 2, b.zi - 1, b.zi + 9.5)
         for sg in b.magnets:
-            s -= cx(*sorted((sg * (b.W / 2 - 6), sg * (b.W / 2 - 0.9))), MAG_Y, 0, 4.15) + (
+            s -= cx(*sorted((sg * (b.W / 2 - 6), sg * (b.W / 2 - 0.9))), MAG_Y, 0, MAGNET_R) + (
                 Pos(sg * (b.W / 2 - 3.45), MAG_Y, 0) * Rot(45, 0, 0) * Box(5.1, 8.3, 8.3)
                 & box(-60, 60, MAG_Y - 5, MAG_Y + 5, 2.9, 4.5)
             )  # 45 degree roof again
@@ -422,7 +424,7 @@ class Bot:
         ly, dia, skirt = b.lens
         p = (
             cz(0, ly, dia / 2 - 0.15, b.zseat - 0.1, b.zlow - 0.05)
-            + cz(0, ly, 5.15, b.led_z + 0.4, b.zseat - 0.05)
+            + cz(0, ly, LENS_R, b.led_z + 0.4, b.zseat - 0.05)
             + cz(0, ly, 4.8, b.led_z, b.led_z + 0.41)
         )
         p -= cz(0, ly, 4.0, b.led_z - 1, b.zseat - 0.85)
@@ -524,15 +526,15 @@ def fit_test():  # print this first, together with one lens
     p -= cz(21, 12, 3.25, -1, 9)
     # the same holes lying on their side, as the real parts print them: one magnet pocket and four screw holes
     p += box(-40, 14, -31, -25, 0, 12.5)
-    p -= cy(-33, 6.5, 4.15, -31.1, -25.9) + (
+    p -= cy(-33, 6.5, MAGNET_R, -31.1, -25.9) + (
         Pos(-33, -28.5, 6.5) * Rot(0, 45, 0) * Box(8.3, 5.2, 8.3) & box(-39, -27, -31.1, -25.9, 9.4, 11.0)
     )
     for i, d in enumerate((1.6, 1.7, 1.8, 1.9)):
         x = -21 + i * 10
         p -= cy(x, 6.5, d / 2, -32, -24)
         p -= extrude(Plane.XY.offset(12.0) * Pos(x, -28) * Text(f"{d}", font_size=4, font="Arial"), 1)
-    p += cz(29, -27, 7.0, 0, 6)
-    p -= cz(29, -27, 5.3, 1.0, 9)  # the light tube: the lens must drop in
+    p += cz(28.7, -27, 7.0, 0, 6)
+    p -= cz(28.7, -27, 5.3, 1.0, 9)  # the light tube: the lens must drop in
     p += box(15.4, 22.0, -35.5, -21, 0, 9) - box(
         17.6, 19.7, -36, -20, 3, 10
     )  # slot of the brain board's rails: the brain board must slide
@@ -800,7 +802,7 @@ def main():
         for k, (s, w) in parts.items():
             s.label = k
             kids.append(s)
-        export_step(Compound(label=f"QubitMen {n}", children=kids), str(step / f"{n}.step"))
+        export_step(Compound(label=f"QubitMen {n}", children=kids), str(step / f"{n}.step"), timestamp="2026-01-01")
     if len(names) == 3 or "common" in sys.argv:
         (stl / "common").mkdir(exist_ok=True)
         for k, s in (

@@ -21,6 +21,7 @@ class UpdateMode {
   bool on = false;
   char wifiName[24] = "", password[9] = "";
   const char* state = "192.168.4.1";  // the last line on the screen
+  void (*draw)() = nullptr;           // draws the screen now: during an upload the main loop stands still
 
   void begin(uint8_t bot) {
     on = true;
@@ -62,6 +63,7 @@ class UpdateMode {
     if (u.status == UPLOAD_FILE_START) {
       startedAt = millis();
       state = "loading...";
+      if (draw) draw();
       good = rightFile(u.filename) && Update.begin(UPDATE_SIZE_UNKNOWN);
     } else if (u.status == UPLOAD_FILE_WRITE) {
       if (good && Update.write(u.buf, u.currentSize) != u.currentSize) good = false;

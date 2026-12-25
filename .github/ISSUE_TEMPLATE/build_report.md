@@ -9,6 +9,8 @@ labels: ""
 
 **What did you expect, and what happened?**
 
+**Which day did you download the files?**
+
 **What did you use?** (printer and plastic, and the shop of the part if it does not fit)
 
 **Photos, if you can:**

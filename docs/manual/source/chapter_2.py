@@ -491,7 +491,7 @@ def wake(B, bot):
             [
                 (
                     "1  Get the files",
-                    "github.com/QubitMan-hub/QubitMen, green button **Code**, **Download ZIP**, unpack",
+                    "the folder you downloaded at the start (github.com/QubitMan-hub/QubitMen, **Code**, **Download ZIP**)",
                 ),
                 ("2  Get the program", "**Arduino IDE 2** from arduino.cc"),
                 ("3  Boards Manager", "install **esp32 by Espressif**"),

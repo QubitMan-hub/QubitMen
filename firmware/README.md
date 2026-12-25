@@ -25,7 +25,7 @@ unplug the battery and set the switch to OFF.
 1. Open `qubitmen/qubitmen.ino`.
 2. Tools > Board > **ESP32C3 Dev Module**.
 3. Tools > USB CDC On Boot > **Enabled**. Without this the program does not
-   compile (the error names `setTxTimeoutMs`).
+   compile (the errors name `isPlugged` and `setTxTimeoutMs`).
 4. Tools > Partition Scheme > **Minimal SPIFFS (1.9MB APP with OTA)**.
    Do this the first time too: update mode needs it.
 5. Tools > Port > choose the bot. Press Upload.
@@ -95,7 +95,12 @@ OFF). Type `status` with and without another bot next to it, and compare the
 magnet number with the rest number. We expect 50 to 90 mV of difference with the
 sides touching (calculated, not measured); the bot reacts from 40 mV. Then change
 `NEAR_MV` and `AWAY_MV` in `parts.h`. Switch each bot on while it stands alone.
-If a bot says `Two of me!`, two bots have the same name: give one a new name.
+If a bot says `Two of me!`, two bots have the same name: give one a new name. A bot
+that was never named calls itself Ally.
+
+Two sets of bots in the same room disturb each other. For one of the sets, change
+`RADIO_CHANNEL` in `radio.h` from 6 to 1 or 11, and load that program into all three
+of its bots. (Not tried on real bots yet.)
 
 ## What each touch does
 
@@ -120,9 +125,10 @@ makes the bot sleepy sooner. A short T2 makes its mood change more often.
 ## The games
 
 **Mind-Meld** needs all three. First three people play, one at each bot. Agree
-on a plan, then no more talking. Turn the bots so that you see only your own
-screen, and hide your hand when you answer: peeking makes the game easy. Each bot
-shows X or Y; tap head for 0 or belly for 1. Count the ones in the three answers:
+on a plan before you start, then no more talking: the bots wait at most 2
+minutes for each step. Turn the bots so that you see only your own screen, and
+hide your hand when you answer: peeking makes the game easy. Each bot shows X or
+Y; tap head for 0 or belly for 1. Count the ones in the three answers:
 
 - question XXX: you win with an even number of ones
 - questions XYY, YXY, YYX: you win with an odd number of ones
@@ -142,8 +148,10 @@ Only those are compared, and their answers should agree. More than 11 percent wr
 away. By chance the alarm is wrong now and then. A real system would compare only
 some of the bits and keep the others secret; here all are shown.
 
-**Every result is used once.** Ally counts them. There are 2048 for each
-question. When they run out, the bots say "Refuel me" and repeat old ones.
+**Every result is used once.** Ally counts them, and sets them aside 16 at a
+time to spare the memory chip. So switching off can skip up to 15 for each
+question. There are 2048 for each question. When they run out, the bots say
+"Refuel me" and repeat old ones.
 
 ## Update mode: load new results without a cable
 

@@ -59,7 +59,7 @@ def chapter3(B, bot):
         Step(
             Flat(lambda w, h: meter(w, h, None, "3.0", small="20k range")),
             [],
-            "Meter on the two ends of the new resistor. No USB, no battery.",
+            "Meter on the two ends of the new resistor. No USB, no battery. (Your battery allows less than 400 mA? Then solder a 4.7k here, and read 4.4 to 5.)",
             check="2.8 to 3.1 k: good. The battery now charges gently.",
             stop="About 1.2 or 0.9: the old part is still there. Do NOT use this board. No number: solder it again.",
         ),

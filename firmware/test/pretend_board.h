@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include "dice.h"
 #include <cstring>
 #include <deque>
 #include <functional>
@@ -50,7 +51,7 @@ inline void ledcWrite(int, uint32_t) {}
 inline void ledcDetach(int) {}
 inline void ledcChangeFrequency(int, uint32_t, int) { notes++; }
 inline void setCpuFrequencyMhz(int) {}
-inline uint32_t esp_random() { return (uint32_t)rand() << 16 ^ rand(); }
+inline uint32_t esp_random() { return dice(); }
 
 struct String : std::string {
   using std::string::string;

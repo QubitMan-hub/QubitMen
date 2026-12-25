@@ -7,6 +7,7 @@
 #include <vector>
 #include "../qubitmen/game.h"
 #include "../qubitmen/shots.h"
+#include "dice.h"
 
 static int failures = 0;
 #define CHECK(x) do { if (!(x)) { printf("FAILED line %d: %s\n", __LINE__, #x); failures++; } } while (0)
@@ -58,11 +59,11 @@ void testMessages() {
     CHECK(!unpackMsg(p, MSG_SIZE, n));
     p[i / 8] ^= 1 << i % 8;
   }
-  srand(1);
+  diceState = 1;
   int accepted = 0;
   for (int i = 0; i < 100000; i++) {
-    for (auto& b : p) b = rand();
-    accepted += unpackMsg(p, rand() % (MSG_SIZE + 4), n);
+    for (auto& b : p) b = dice();
+    accepted += unpackMsg(p, dice() % (MSG_SIZE + 4), n);
   }
   CHECK(accepted == 0);
   CHECK(isFresh(5, 4) && !isFresh(4, 4) && !isFresh(3, 4) && isFresh(0, 65535) && isFresh(100, 9000));
@@ -104,7 +105,7 @@ struct TestBot : World {
   int id = 0, taps = 0;
   bool on = true;
   void send(Msg& m) override;
-  uint32_t random() override { return (uint32_t)rand() << 16 ^ rand(); }
+  uint32_t random() override { return dice(); }
   uint16_t takeShot(uint8_t t, bool& old) override {
     old = book.repeating(t, QM_SHOTS);
     bool save;
@@ -128,8 +129,8 @@ struct Room {
       for (auto& b : bot) {
         if (!b.on) continue;
         b.g.tick(now);
-        if (b.g.mustTap && rand() % 100 == 0) b.g.tap(spyTap, now);
-        else if (b.g.phase == PH_QUESTION && b.g.mode == MELD_PEOPLE && rand() % 100 == 0) { b.g.tap(rand() & 1, now); b.taps++; }
+        if (b.g.mustTap && dice() % 100 == 0) b.g.tap(spyTap, now);
+        else if (b.g.phase == PH_QUESTION && b.g.mode == MELD_PEOPLE && dice() % 100 == 0) { b.g.tap(dice() & 1, now); b.taps++; }
       }
     }
   }
@@ -139,7 +140,7 @@ void TestBot::send(Msg& m) {
   packMsg(m, p);
   Msg n;
   CHECK(unpackMsg(p, MSG_SIZE, n));
-  for (int i = 0; i < 3; i++) if (i != id && rand() % 100 >= room->loss) room->air.push_back({i, room->now, n});
+  for (int i = 0; i < 3; i++) if (i != id && dice() % 100 >= room->loss) room->air.push_back({i, room->now, n});
 }
 
 void startGame(Room& r, int bot, int kind) {

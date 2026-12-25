@@ -12,7 +12,7 @@ Senses,Magnet 8 x 3 mm (1 spare),"neodymium N35 or stronger, no hole",6,22.42,13
 Light and sound,WS2812B light,"one light on a round board, 9.5 to 10 mm",3,22.42,67.26,ElectronicsComp,seen 24 Dec 2026
 Light and sound,"Speaker, 10 mm","8 ohm, at most 3.5 mm thick",3,69,207,Probots,seen 24 Dec 2026
 Light and sound,S8050 transistor (2 spare),"TO-92, not S8550",5,3,15,Hubtronics,seen 24 Dec 2026
-Power,"LiPo battery 503040, 600 mAh","3.7 V, with protection board, at most 43 x 31 x 6 mm",3,195,585,Probots,seen 24 Dec 2026
+Power,"LiPo battery 503040, 600 mAh","3.7 V, with protection board, may be charged with 400 mA or more, at most 43 x 31 x 6 mm",3,195,585,Probots,seen 24 Dec 2026
 Power,"TP4056 charger, USB-C","6 pads (OUT+ B+ B- OUT-), at most 17.5 x 29 mm",3,18.88,56.64,ElectronicsComp,seen 24 Dec 2026
 Power,MT3608 booster,37 x 17 mm,3,46.02,138.06,Hubtronics,seen 24 Dec 2026
 Power,KCD11 rocker switch (1 spare),"10 x 15 mm, 2 pins, not KCD1",4,15,60,Probots,seen 24 Dec 2026
@@ -23,7 +23,7 @@ Plugs,JST-XH 2-pin,the same with 2 pins,3,20,60,Local shop or any seller,estimat
 Plugs,Flat cable with 2 x 5 plugs,"10 wires, 30 cm, 2.54 mm, plugs with holes at both ends; one cable makes two bots",2,57,114,Local shop or any seller,estimate
 Plugs,Box socket 2 x 5,"2.54 mm, straight",3,10,30,Local shop or any seller,estimate
 Small parts,"Resistors, diodes, disc capacitors","per bot: 3.0k, 2x 100k, 2x 10k, 1k, 470, 330, 47 ohm 1/2 W; 1N5819; 2x 1N4148; 2x 106 (10 uF); 3x 104 (0.1 uF), legs 5 mm apart",3,45,135,Local shop or any seller,estimate
-Small parts,"Wire, shrink sleeve, foam tape","thin wire 28 or 30 AWG in red, black, grey; 24 or 26 AWG in red, black, orange",1,200,200,Local shop or any seller,estimate
+Small parts,"Wire, shrink sleeve, foam tape","thin wire 28 or 30 AWG in red, black, yellow; 24 or 26 AWG in red, black, orange",1,200,200,Local shop or any seller,estimate
 Small parts,Screws and felt,"30x M2 x 6 pan head, self-tapping, for plastic (25 are used); 12 felt pads 10 mm",1,120,120,Local shop or any seller,estimate
 Small parts,"Holder for 2 AA cells, and the cells","to set the booster and test the magnet sensors; fresh ones, not rechargeable",1,70,70,Local shop or any seller,estimate
 Bodies,"PLA plastic in four colours, by weight","white, blue-grey, orange, black; includes supports and the fit test",360,0.9,324.0,"By weight, from any spool",estimate

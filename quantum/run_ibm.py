@@ -27,7 +27,12 @@ from pathlib import Path
 
 from qiskit.transpiler import generate_preset_pass_manager
 from qiskit_ibm_runtime import QiskitRuntimeService, SamplerV2
-from qiskit_ibm_runtime.exceptions import RuntimeInvalidStateError, RuntimeJobFailureError, RuntimeJobMaxTimeoutError
+from qiskit_ibm_runtime.exceptions import (
+    IBMError,
+    RuntimeInvalidStateError,
+    RuntimeJobFailureError,
+    RuntimeJobMaxTimeoutError,
+)
 
 from circuits import ALLY, BATCH, BO, EVE, NAMES, all_jobs, print_report, save
 
@@ -120,6 +125,10 @@ def fetch_and_save(job, cards):
         WAITING.unlink(missing_ok=True)  # it will never finish, so do not wait for it
         raise SystemExit(
             f"IBM did not finish this job: {why}\nNothing was saved. " "To try again with a new job: python run_ibm.py"
+        )
+    except IBMError as why:  # the internet or IBM's website, not the job
+        raise SystemExit(
+            f"Lost contact with IBM: {why}\nThe job is still there. Fetch it later with:\npython run_ibm.py --collect"
         )
     made = job.creation_date.date().isoformat()
     DATA.mkdir(exist_ok=True)

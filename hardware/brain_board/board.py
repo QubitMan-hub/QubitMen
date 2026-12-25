@@ -285,7 +285,8 @@ for i, t in enumerate(tools):
 (OUT / "brain_board.XLN").write_text("\n".join(d + ["T0", "M30"]) + "\n", newline="\n")
 with zipfile.ZipFile(OUT.parent / "brain_board_factory_files.zip", "w", zipfile.ZIP_DEFLATED) as zf:
     for f in sorted(OUT.glob("brain_board.*")):
-        zf.write(f, f.name)
+        name = zipfile.ZipInfo(f.name, (2026, 1, 1, 0, 0, 0))  # always the same date: git sees only real changes
+        zf.writestr(name, f.read_bytes(), zipfile.ZIP_DEFLATED)
 R3 = lambda c: [(round(a, 3), round(b, 3)) for a, b in c]
 json.dump(
     dict(

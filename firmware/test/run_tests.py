@@ -1,9 +1,6 @@
 """Builds and runs the computer tests. Needs: pip install ziglang
 
-    python firmware/test/run_tests.py
-
-Uses firmware/qubitmen/quantum_data.h. Give another folder that holds a
-quantum_data.h as an argument to test with that one instead.
+python firmware/test/run_tests.py
 """
 
 import pathlib
@@ -13,7 +10,6 @@ import sys
 here = pathlib.Path(__file__).resolve().parent
 out = here.parent.parent / "build"
 (out / "faces").mkdir(parents=True, exist_ok=True)
-extra = [f"-I{sys.argv[1]}"] if len(sys.argv) > 1 else []
 
 # The sketch asks for these libraries. On the computer they are all one pretend board.
 pretend = out / "pretend"
@@ -48,7 +44,6 @@ for name, args in (("test_all", []), ("test_bot", []), ("draw_faces", [str(out /
             "-Wall",
             "-Wextra",
             "-fsanitize=undefined",
-            *extra,
             f"-I{pretend}",
             str(here / (name + ".cpp")),
             "-o",
@@ -57,11 +52,9 @@ for name, args in (("test_all", []), ("test_bot", []), ("draw_faces", [str(out /
         check=True,
     )
     print(name, flush=True)
-    if name == "test_bot":  # one run per situation, until it says 99: no more
-        codes = [subprocess.run([str(exe), "0"]).returncode]
-        while codes[-1] != 99:
-            codes.append(subprocess.run([str(exe), str(len(codes))]).returncode)
-        failed = any(codes[:-1])
+    if name == "test_bot":  # one run per situation; without a number it says how many there are
+        count = int(subprocess.run([str(exe)], capture_output=True, text=True, check=True).stdout)
+        failed = any([subprocess.run([str(exe), str(i)]).returncode for i in range(count)])
     else:
         failed = subprocess.run([str(exe), *args]).returncode
     if failed:

@@ -1,5 +1,6 @@
 """Checks the finished factory files, not the program that drew them: reads the zip, finds which holes are joined by copper,
-and compares that with netlist.txt (written by hand). needs: gerbonara shapely"""
+and compares that with netlist.txt (written by hand). Also the hole sizes, the openings in the paint and the print.
+It trusts parts.py for where the legs of the real parts are. needs: gerbonara shapely"""
 
 import sys, math, pathlib, zipfile, tempfile, warnings
 
@@ -88,7 +89,9 @@ for l in (HERE / "netlist.txt").read_text(encoding="utf-8").splitlines():
         want.update({k: n for k in r.split()})
 got = {}
 used = set()
-for n, (_, _, legs) in parts.P.items():
+size = {(round(x, 2), round(y, 2)): d for x, y, d in holes}
+paint = {f: union_all(shapes(f)) for f in ("brain_board.GTS", "brain_board.GBS")}
+for n, (kind, _, legs) in parts.P.items():
     for l, x, z, _ in legs:
         k = (round(x, 2), round(-z, 2))
         key = f"{n}.{l}"
@@ -96,6 +99,11 @@ for n, (_, _, legs) in parts.P.items():
             fail("no hole for", key)
             continue
         used.add(k)
+        if abs(size[k] - parts.DRILL.get(kind, 1.0)) > 0.01:
+            fail(f"the hole for {key} is {size[k]:.2f} mm wide")
+        for f, open_ in paint.items():
+            if not open_.contains(Point(k).buffer(size[k] / 2 + 0.2)):
+                fail("paint over the solder ring of", key, "in", f)
         got.setdefault(root(at[k]), set()).add(key)
 links = {(round(x, 2), round(y, 2)) for x, y, d in holes if d < 0.5}
 print(f"  {len(links)} tiny links between the two sides")
@@ -137,6 +145,9 @@ if rail:
 m = min(math.dist(a[:2], b[:2]) - a[2] / 2 - b[2] / 2 for i, a in enumerate(holes) for b in holes[i + 1 :])
 print(f"  smallest wall between two holes: {m:.2f} mm")
 silk = union_all(shapes("brain_board.GTO"))
-m = min(silk.distance(Point(x, y)) - d / 2 for x, y, d in holes)
+m = min(silk.distance(Point(x, y)) - d / 2 for x, y, d in holes if d > 0.5)  # the tiny links lie under the paint
+print(f"  smallest distance from the print to a hole: {m:.2f} mm")
+if m < 0:
+    fail("print over a hole")
 print("all good" if not bad else f"{bad} problems")
 sys.exit(bad > 0)

@@ -33,8 +33,11 @@ Some things are not real even with real results:
 You need your own free IBM Quantum account. A refuel should take about 11
 seconds of quantum time. The free Open plan gives up to 10 minutes in every 28
 days ([IBM's plans page](https://quantum.cloud.ibm.com/docs/en/guides/plans-overview),
-read in December 2026). Plans change, so check the page. We could not confirm
-whether signing up asks for a payment card.
+read in December 2026). Plans change, so check the page. IBM
+may ask for a payment card when you sign up. It says that you pay nothing unless you
+create a Pay-As-You-Go instance and send jobs with it
+([IBM's questions and answers](https://quantum.cloud.ibm.com/docs/en/guides/faq)). So
+create only an **Open** instance.
 
 You need Python 3.11 or newer (we tested 3.14). Open a terminal in this
 `quantum` folder and run all commands there.
@@ -95,7 +98,9 @@ job, the script says why, and you can send a new one.
 
 `make_header.py` uses the newest real file (by the date in its name). The very
 first test run can take a few minutes, because it sets up a C++ compiler. Then
-upload the firmware to all three bots again. They must all have the same results.
+upload the firmware to all three bots again. They must all have the same results. You
+can do this without opening the bots: see *Update mode* in
+[firmware/README.md](../firmware/README.md).
 
 **What to expect:** good chips win about 93 to 97 percent of Mind-Meld rounds.
 Yours may do worse on a bad day. If it does, keep it: that is the honest result.

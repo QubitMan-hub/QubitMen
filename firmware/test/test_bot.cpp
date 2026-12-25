@@ -1,5 +1,5 @@
 // Runs the real sketch on the pretend board, one situation per run, because a
-// bot can only start once: test_bot 0, test_bot 1 ... until it returns 99.
+// bot can only start once: test_bot 0, test_bot 1 ... Without a number it says how many there are.
 #include "../qubitmen/qubitmen.ino"
 
 int failures = 0;
@@ -14,7 +14,7 @@ void waitFor(const char* text) {
   CHECK(shows(text));
 }
 void start(Bot bot, float volts) {
-  srand(7);
+  diceState = 7;
   memory["name"] = std::to_string(bot);
   milliVolts[PIN_BATTERY] = volts * 500;
   milliVolts[PIN_HALL_LEFT] = milliVolts[PIN_HALL_RIGHT] = REST;
@@ -118,6 +118,7 @@ void upload(Upload what) {
       clockMs += 3000;
       server.now.status = step;
       server.receive();
+      if (step == UPLOAD_FILE_START) CHECK(shows("loading..."));
     }
     if (what != CONNECTION_LOST) server.finish();
     page = server.page;
@@ -211,7 +212,7 @@ void quietLife(Bot bot) {
   CHECK(!wasShown("No battery") && !wasShown("Battery low"));
 }
 
-int main(int, char** argv) {
+int main(int argc, char** argv) {
   const std::vector<std::pair<const char*, std::function<void()>>> tests = {
     {"bench test, Ally, all fine", [] { benchTest(ALLY, NONE, "All good / test finished"); }},
     {"bench test, Bo, all fine", [] { benchTest(BO, NONE, "All good / test finished"); }},
@@ -244,9 +245,9 @@ int main(int, char** argv) {
     {"ten quiet minutes, Bo", [] { quietLife(BO); }},
     {"ten quiet minutes, Eve", [] { quietLife(EVE); }},
   };
+  if (argc < 2) { printf("%d\n", (int)tests.size()); return 0; }
   size_t which = atoi(argv[1]);
-  if (which >= tests.size()) return 99;
-  tests[which].second();
+  tests.at(which).second();
   printf("  %-6s %s\n", failures ? "FAILED" : "ok", tests[which].first);
   return failures != 0;
 }

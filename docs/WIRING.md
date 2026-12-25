@@ -39,7 +39,7 @@ The brain board itself is described in [hardware/brain_board/parts.py](../hardwa
 
 ## Rules that protect the parts
 
-1. **Change the charging resistor.** These charger boards push about 1 A into the battery. That is too fast for 600 mAh. Remove the resistor marked `122` (1.2 k) and fit **3.0 k** instead. It then charges at about 0.4 A.
+1. **Change the charging resistor.** These charger boards push about 1 A into the battery. That is too fast for 600 mAh. Remove the resistor marked `122` (1.2 k) and fit **3.0 k** instead. It then charges at about 0.4 A. The battery must allow that: some of this size allow only 0.3 A. For those, fit **4.7 k** (about 0.25 A).
 2. **Set the booster to 5.00 V before anything is connected to its output.**
 3. **Battery black goes only to `B-`.** Every other black wire goes to `OUT-`. Otherwise the battery protection is bypassed.
 4. **One battery wire at a time.** Never have both ends bare.

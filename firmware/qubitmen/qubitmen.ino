@@ -494,12 +494,7 @@ bool wantsUpdate(uint32_t now) {
   return true;
 }
 
-void updateLoop(uint32_t now) {
-  static uint32_t last = 0;
-  updateMode.tick(now);
-  light.tick(now);
-  if (now - last < 300) return;
-  last = now;
+void drawUpdate() {
   char pass[24];
   snprintf(pass, sizeof pass, "%s", updateMode.password);
   screen.clear();
@@ -510,12 +505,21 @@ void updateLoop(uint32_t now) {
   screen.show();
 }
 
+void updateLoop(uint32_t now) {
+  static uint32_t last = 0;
+  updateMode.tick(now);
+  light.tick(now);
+  if (now - last < 300) return;
+  last = now;
+  drawUpdate();
+}
+
 // ---------- Start ----------
 void setup() {
   setCpuFrequencyMhz(80);  // enough, and saves battery
   gpio_hold_dis((gpio_num_t)PIN_SPEAKER);
   gpio_hold_dis((gpio_num_t)PIN_SERVO);
-  speaker.begin();  // first of all: the speaker pin is noisy while the chip starts
+  speaker.begin();  // first of all: keep the speaker switched off
   servo.release(0);
   Serial.setTxBufferSize(2048);
   Serial.begin(115200);
@@ -562,6 +566,7 @@ void loop() {
     esp_now_deinit();
     servo.release(now);
     speaker.stop();
+    updateMode.draw = drawUpdate;
     updateMode.begin(me);
     return;
   }

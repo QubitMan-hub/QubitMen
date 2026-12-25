@@ -29,7 +29,7 @@
 | Speaker, 10 mm | 8 ohm, at most 3.5 mm thick | 3 | 69 | 207 | Probots |
 | S8050 transistor (2 spare) | TO-92, not S8550 | 5 | 3 | 15 | Hubtronics |
 | **Power** | | | | **855** | |
-| LiPo battery 503040, 600 mAh | 3.7 V, **with protection board**, at most 43 x 31 x 6 mm | 3 | 195 | 585 | Probots |
+| LiPo battery 503040, 600 mAh | 3.7 V, **with protection board**, may be charged with **400 mA** or more, at most 43 x 31 x 6 mm | 3 | 195 | 585 | Probots |
 | TP4056 charger, USB-C | **6 pads** (OUT+ B+ B- OUT-), at most 17.5 x 29 mm | 3 | 18.88 | 57 | ElectronicsComp |
 | MT3608 booster | 37 x 17 mm | 3 | 46.02 | 138 | Hubtronics |
 | KCD11 rocker switch (1 spare) | 10 x 15 mm, **2 pins**, not KCD1 | 4 | 15 | 60 | Probots |
@@ -42,7 +42,7 @@
 | Box socket 2 x 5 | 2.54 mm, straight | 3 | 10 | 30 (est.) | Local shop or any seller |
 | **Small parts** | | | | **525** | |
 | Resistors, diodes, disc capacitors | per bot: 3.0k, 2x 100k, 2x 10k, 1k, 470, 330, 47 ohm **1/2 W**; 1N5819; 2x 1N4148; 2x 106 (10 uF); 3x 104 (0.1 uF), legs 5 mm apart | 3 | 45 | 135 (est.) | Local shop or any seller |
-| Wire, shrink sleeve, foam tape | thin wire 28 or 30 AWG in red, black, grey; 24 or 26 AWG in red, black, orange | 1 | 200 | 200 (est.) | Local shop or any seller |
+| Wire, shrink sleeve, foam tape | thin wire 28 or 30 AWG in red, black, yellow; 24 or 26 AWG in red, black, orange | 1 | 200 | 200 (est.) | Local shop or any seller |
 | Screws and felt | **30x M2 x 6** pan head, self-tapping, for plastic (25 are used); 12 felt pads 10 mm | 1 | 120 | 120 (est.) | Local shop or any seller |
 | Holder for 2 AA cells, and the cells | to set the booster and test the magnet sensors; fresh ones, not rechargeable | 1 | 70 | 70 (est.) | Local shop or any seller |
 | **Bodies** | | | | **424** | |
@@ -55,7 +55,7 @@
 
 ## Buy these first
 
-Buy one motor, one 0.96 inch screen, one charger, one rocker switch and two magnets, and print the fit test, before ordering the rest. Copies of the same part differ by up to half a millimetre between sellers.
+Before ordering the rest, buy one motor, one charger, one rocker switch, two magnets, the M2 x 6 screws and the screen of the bot you build first. Print the fit test and try them; [BUILD.md](BUILD.md) says which parts to measure with a ruler instead. Copies of the same part differ by up to half a millimetre between sellers.
 
 ## Easy to buy wrong
 
@@ -68,4 +68,5 @@ Buy one motor, one 0.96 inch screen, one charger, one rocker switch and two magn
 | Flat cable with 1.27 mm pins | 2.54 mm | the plug is about 17 mm long |
 | KCD1 switch | KCD11 | the body is 10 x 15 mm, not 15 x 21 mm |
 | SPI screen with 7 pins | I2C with 4 pins | GND VCC SCL SDA |
+| Battery for 300 mA charging | 400 mA or more | the shop page or data sheet: "maximum charge current". Only 300? See rule 1 in [WIRING.md](WIRING.md) |
 | Dark grey ferrite magnet | shiny silver neodymium | the colour, and it pulls hard |

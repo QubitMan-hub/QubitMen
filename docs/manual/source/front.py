@@ -30,7 +30,10 @@ CAT = {  # icon: (name, what to look for when you buy it)
     "ribbon": ("Flat cable, 10 wires", "2 x 5 plugs both ends, 30 cm, **2.54 mm**. One cable makes two bots"),
     "charger": ("Charger TP4056, USB-C", "**6 pads**: OUT+ B+ B- OUT-. At most 17.5 x 29 mm"),
     "booster": ("Booster MT3608", "37 x 17 mm, blue screw block"),
-    "battery": ("Battery 503040, 600 mAh", "LiPo 3.7 V **with protection board**, at most 43 x 31 x 6 mm"),
+    "battery": (
+        "Battery 503040, 600 mAh",
+        "LiPo 3.7 V **with protection board**, may be charged with **400 mA**, at most 43 x 31 x 6 mm",
+    ),
     "sma": ("Battery plug, half 1", "**JST-SM** 2-pin pair with wires: the half with hidden metal"),
     "smb": ("Battery plug, half 2", "the other half of the same pair"),
     "speaker": ("Speaker, 10 mm", "8 ohm, at most 3.5 mm thick"),
@@ -50,7 +53,7 @@ CAT = {  # icon: (name, what to look for when you buy it)
     "shell": ("Body", "plate {S}"),
     "cover": ("Back", "plate {C}"),
     "visor": ("Visor", "plate 7"),
-    "lens": ("Lens", "plate 2, white"),
+    "lens": ("Lens", "plate 2, white. Narrow end: Ally 9.1, Bo 8.5, Eve 6.7 mm"),
     "door": ("Door", "plate 7"),
     "lock": ("Charger lock", "plate 7, five sizes: 25 to 29"),
     "holder": ("Sensor holder", "plate 7"),
@@ -352,7 +355,7 @@ def partpages(bot, tot):
     out.append(
         f'<section class="page"><h1>Parts for {bot.capitalize()}  3/3: printed</h1><div class="items" style="grid-template-columns:repeat(3,1fr);margin-top:5mm">'
         + "".join(item(bot, k, tot[k]) for k in pr)
-        + f'</div><div class="check" style="margin-top:6mm;min-height:14mm"><i>✓</i><span>Print the <b>fit test</b> (plate 0) first and try the real screw, magnet, switch, screen, USB plug and motor arm in it. Copies of the same part differ from shop to shop.</span></div><div class="stop" style="min-height:14mm"><i>!</i><span>Measure your screen and your charger board before printing the visor. Take all supports out of the body. </span></div><div class="stop" style="min-height:14mm"><i>!</i><span><b>Print the foot last.</b> Push the arm onto the motor. From the flat side of the motor to the outside of the arm: 9.3 mm. Yours is less? Put paper or card of the difference under the arm when you glue it into the foot.</span></div><div class="card" style="margin-top:5mm">{scr}</div><div class="pn">@PN@</div></section>'
+        + f'</div><div class="check" style="margin-top:6mm;min-height:14mm"><i>✓</i><span>Print the <b>fit test</b> (plate 0) first and try the real screw, magnet, switch, USB plug and motor arm in it. Copies of the same part differ from shop to shop.</span></div><div class="stop" style="min-height:14mm"><i>!</i><span>Before you print the body and the visor, measure the board of your screen ({'35.4 x 33.5' if bot == 'ally' else '27.3 x 27.8'} mm) and your charger (at most 17.5 x 29 mm). Take all supports out of the body.</span></div><div class="stop" style="min-height:14mm"><i>!</i><span><b>Print the foot last.</b> Push the arm onto the motor. From the flat side of the motor to the outside of the arm: 9.3 mm. Yours is less? Put paper or card of the difference under the arm when you glue it into the foot.</span></div><div class="card" style="margin-top:5mm">{scr}</div><div class="pn">@PN@</div></section>'
     )
     return out
 

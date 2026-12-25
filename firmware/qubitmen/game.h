@@ -7,7 +7,8 @@
 //   leader ASK   -> everybody ANSWER   (the shot number is chosen only now)
 //   leader RESULT
 // The leader repeats its last message until it has all replies, and a bot that
-// hears a message again simply repeats its reply. So a lost packet only costs time.
+// hears a message again simply repeats its reply. So a lost packet only costs time,
+// unless a bot is not heard at all for four seconds: then the game stops.
 #pragma once
 #include <stdint.h>
 #include "message.h"
@@ -70,6 +71,7 @@ class Game {
     helloAt = now + 200;
   }
   bool playing() const { return phase >= PH_READY && phase <= PH_RESULT; }
+  // Four seconds without a word: gone. In a game each bot speaks about three times a second.
   bool present(uint8_t bot, uint32_t now) const {
     return bot == me || (heard[bot] && now - lastHeard[bot] < 4000);
   }
@@ -138,7 +140,7 @@ class Game {
   void tick(uint32_t now) {
     if (twin && now - twinAt > 4000) twin = false;  // it is gone, or has a new name
     if ((int32_t)(now - helloAt) >= 0) {
-      helloAt = now + 1000 + world->random() % 200;
+      helloAt = now + (playing() ? 250 : 1000) + world->random() % 200;
       Msg m;
       m.type = M_HELLO; m.a = neighbours; m.shot = data;
       transmit(m);

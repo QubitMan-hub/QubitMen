@@ -13,12 +13,16 @@ Everything fits an ordinary 220 x 220 mm bed with a 0.4 mm nozzle and PLA. Does 
 | Try this | Good result | If not, change this in `hardware/cad/qubitmen.py` |
 |---|---|---|
 | Screw an M2 screw into the five posts, and into the four holes in the side of the wall | 1.8 grips and nothing splits (1.7 in the wall) | `PILOT` |
-| Press an 8 mm magnet into the three round pockets (8.2, 8.3, 8.5) and the one in the wall | the one in the wall takes it by hand, no hammer | the magnet radius `4.15` |
-| Drop the small loose lens into the round tube, wide end first | it drops in and does not rattle | the lens radius `5.15` |
+| Press an 8 mm magnet into the three round pockets (8.2, 8.3, 8.5) and the one in the wall | the one in the wall takes it by hand, no hammer | `MAGNET_R` |
+| Drop the small loose lens into the round tube, wide end first | it drops in and does not rattle | `LENS_R` |
 | Push your USB-C cable through the oval | the plug passes easily. If a few thin threads hang in the opening, cut them off with a knife | the port opening |
 | Press the rocker switch into the square opening | it clicks in and stays when you push it from behind with a thumb | the switch opening |
 | Lay the motor's double arm in the long pocket | it drops in without wobbling | the arm shape in the foot |
 | Hold a phone light behind the four small windows (0.6 to 1.2 mm) | an even glow, no bright spot | the lens thickness |
+
+After a change, make new print files: set up Python as in [CONTRIBUTING.md](../CONTRIBUTING.md), run `python hardware/cad/qubitmen.py`, then `python hardware/cad/make_plates.py`. Print the fit test again.
+
+The screen and the charger have no place in the fit test. Measure them before you print a body or a visor: see step 3 in [BUILD.md](BUILD.md).
 
 ## The plates
 
@@ -40,6 +44,8 @@ All files are in [`hardware/plates`](../hardware/plates). They are already turne
 **For one bot only:** Ally needs plates 1, 2, 7 and 8. Bo needs 3, 4, 7 and 8, Eve 5, 6, 7 and 8, and each of them one white lens: [`bo_lens.stl`](../hardware/stl/bo/bo_lens.stl) or [`eve_lens.stl`](../hardware/stl/eve/eve_lens.stl). Plates 7 and 8 hold the parts for all three; delete in your slicer what you do not need.
 
 *Time is from PrusaSlicer with slow, ordinary settings (60 mm/s). A fast printer needs roughly a third of that.
+
+**Which lens is whose?** Plate 2 has three white lenses. Measure the narrow end: 9.1 mm is Ally's, 8.5 mm is Bo's, 6.7 mm is Eve's.
 
 ## Settings
 
