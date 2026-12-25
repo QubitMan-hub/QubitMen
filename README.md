@@ -71,3 +71,7 @@ All three have the same back with the same electronics, and you buy only one siz
 | [quantum](quantum) | the circuits, and the tools that make the stored results |
 
 To change the design or run the tests, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Licence
+
+Everything in this project, the code, the 3D files, the circuit board and the guides, is under the [MIT licence](LICENSE). You may use, change, share and sell it, as long as you keep the copyright line and the licence text with it.
