@@ -1,0 +1,22 @@
+# What must be joined, written by hand from docs/WIRING.md. check_board.py compares the finished files with this list.
+GND: BRAIN.G FRONT.10 POWER.GND MOTOR.G R1.a R4.a R6.a C1.stripe C2.b C3.b C4.b C5.b C6.b Q1.E
+5V: POWER.5V MOTOR.5V R8.b D1.+ C1.+
+B5V: D1.stripe BRAIN.5V D2.+ C2.a
+3V3: BRAIN.3.3 FRONT.1 C3.a
+BAT: POWER.BAT R3.a
+BAT_HALF: R3.b R4.b C4.a BRAIN.0
+MOT_D: BRAIN.20 R2.a
+MOT: R2.b R1.b MOTOR.S
+SPK_D: BRAIN.10 R5.b
+BASE: R5.a R6.b Q1.B
+SPK-: Q1.C SPEAKER.- D3.+
+SPK+: R8.a SPEAKER.+ D3.stripe
+DIN_D: BRAIN.21 R7.b
+DIN: R7.a FRONT.7
+LIGHT+: D2.stripe FRONT.6
+SCL: BRAIN.7 FRONT.2
+SDA: BRAIN.6 FRONT.3
+HEAD: BRAIN.4 FRONT.4
+BELLY: BRAIN.5 FRONT.5
+MAG_R: BRAIN.3 FRONT.8 C5.a
+MAG_L: BRAIN.1 FRONT.9 C6.a
