@@ -17,10 +17,10 @@ NAMES = ["Ally", "Bo", "Eve"]
 
 # The order here is the order in the bots' firmware. Do not change it.
 GHZ_SETTINGS = ["XXX", "XYY", "YXY", "YYX"]  # questions for Ally, Bo, Eve
-PAIR_SETTINGS = ["ZZ", "ZX", "XZ", "XX"]     # bases for Ally, Bo
+PAIR_SETTINGS = ["ZZ", "ZX", "XZ", "XX"]  # bases for Ally, Bo
 
-SHOTS = 2048         # stored shots for each setting
-BATCH = SHOTS // 2   # every setting is run as two batches (see all_jobs)
+SHOTS = 2048  # stored shots for each setting
+BATCH = SHOTS // 2  # every setting is run as two batches (see all_jobs)
 
 
 def turn_to(circuit, qubit, basis):
@@ -57,7 +57,7 @@ def pair_circuit(bases, spy_basis=None):
         note = ClassicalRegister(1, "eve")
         circuit.add_register(note)
         turn_to(circuit, BO, spy_basis)
-        circuit.measure(BO, note[0])     # the measurement in the middle
+        circuit.measure(BO, note[0])  # the measurement in the middle
         turn_to(circuit, BO, spy_basis)  # H undoes H: send on what she saw
         circuit.barrier()
     turn_to(circuit, ALLY, bases[0])
@@ -97,8 +97,7 @@ def collect(result):
             shots |= one.data["eve"].array[:, -1] << 2
         batches.setdefault(group, {}).setdefault(setting, []).append(shots)
     return {
-        group: {setting: "".join(map(str, np.column_stack(two).ravel()))
-                for setting, two in settings.items()}
+        group: {setting: "".join(map(str, np.column_stack(two).ravel())) for setting, two in settings.items()}
         for group, settings in batches.items()
     }
 
@@ -122,6 +121,7 @@ def save(path, result, cards, *, is_real, backend, job, date, **extra):
 
 # --- Scores -----------------------------------------------------------------
 
+
 def ghz_wins(data, setting):
     """Share of rounds won: parity 0 for XXX, parity 1 for the other three."""
     want = 0 if setting == "XXX" else 1
@@ -138,9 +138,10 @@ def disagree(data, group, setting):
 def print_report(data):
     print(f"{data['source']} | {data['backend']} | job {data['job']} | {data['date']}")
     wins = [ghz_wins(data, s) for s in GHZ_SETTINGS]
-    print("Mind-Meld rounds won:",
-          ", ".join(f"{s} {w:.1%}" for s, w in zip(GHZ_SETTINGS, wins)),
-          f"| average {sum(wins) / 4:.1%} (best shared plan: 75%)")
+    print(
+        "Mind-Meld rounds won:",
+        ", ".join(f"{s} {w:.1%}" for s, w in zip(GHZ_SETTINGS, wins)),
+        f"| average {sum(wins) / 4:.1%} (best shared plan: 75%)",
+    )
     for group, label in [("pair", "Spy Check, no spy:  "), ("pair_spy", "Spy Check, with spy:")]:
-        print(label, "Ally and Bo differ",
-              ", ".join(f"{s} {disagree(data, group, s):.1%}" for s in PAIR_SETTINGS))
+        print(label, "Ally and Bo differ", ", ".join(f"{s} {disagree(data, group, s):.1%}" for s in PAIR_SETTINGS))

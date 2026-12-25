@@ -11,8 +11,7 @@ Run:  python simulate.py
 from datetime import date
 from pathlib import Path
 
-from qiskit_aer.noise import (
-    NoiseModel, ReadoutError, depolarizing_error, thermal_relaxation_error)
+from qiskit_aer.noise import NoiseModel, ReadoutError, depolarizing_error, thermal_relaxation_error
 from qiskit_aer.primitives import SamplerV2
 
 from circuits import BATCH, all_jobs, print_report, save
@@ -25,13 +24,13 @@ OUT = Path(__file__).parent / "data" / "simulated.json"
 ONE_QUBIT_ERROR = 0.0003
 TWO_QUBIT_ERROR = 0.005
 TWO_QUBIT_TIME_US = 0.084  # T1 and T2 only act during these gates here
-SEED = 2026                # same seed, same answers
+SEED = 2026  # same seed, same answers
 
 # Picked to suit the characters: Ally stays awake, Bo dozes off, Eve mishears.
 CARDS = [
     {"bot": "Ally", "chip": "SIMULATED", "qubit": 0, "t1_us": 240.0, "t2_us": 180.0, "readout_error": 0.008},
-    {"bot": "Bo",   "chip": "SIMULATED", "qubit": 1, "t1_us": 85.0,  "t2_us": 60.0,  "readout_error": 0.015},
-    {"bot": "Eve",  "chip": "SIMULATED", "qubit": 2, "t1_us": 140.0, "t2_us": 70.0,  "readout_error": 0.025},
+    {"bot": "Bo", "chip": "SIMULATED", "qubit": 1, "t1_us": 85.0, "t2_us": 60.0, "readout_error": 0.015},
+    {"bot": "Eve", "chip": "SIMULATED", "qubit": 2, "t1_us": 140.0, "t2_us": 70.0, "readout_error": 0.025},
 ]
 
 
@@ -61,9 +60,19 @@ def run(noisy=True):
 if __name__ == "__main__":
     OUT.parent.mkdir(exist_ok=True)
     data = save(
-        OUT, run(), CARDS, is_real=False, backend="simulated noise model",
-        job="none (simulated)", date=date.today().isoformat(),
-        noise={"one_qubit_error": ONE_QUBIT_ERROR, "two_qubit_error": TWO_QUBIT_ERROR,
-               "two_qubit_time_us": TWO_QUBIT_TIME_US, "seed": SEED})
+        OUT,
+        run(),
+        CARDS,
+        is_real=False,
+        backend="simulated noise model",
+        job="none (simulated)",
+        date=date.today().isoformat(),
+        noise={
+            "one_qubit_error": ONE_QUBIT_ERROR,
+            "two_qubit_error": TWO_QUBIT_ERROR,
+            "two_qubit_time_us": TWO_QUBIT_TIME_US,
+            "seed": SEED,
+        },
+    )
     print_report(data)
     print("Saved", OUT.name)

@@ -52,8 +52,10 @@ def test_simulated_spy_check():
 
 def test_without_noise():
     data = collect(simulate.run(noisy=False))
-    print(f"  noise-free Mind-Meld win rate {average_wins(data):.4f}, "
-          f"ZZ differ {disagree(data, 'pair', 'ZZ')}, XX differ {disagree(data, 'pair', 'XX')}")
+    print(
+        f"  noise-free Mind-Meld win rate {average_wins(data):.4f}, "
+        f"ZZ differ {disagree(data, 'pair', 'ZZ')}, XX differ {disagree(data, 'pair', 'XX')}"
+    )
     assert average_wins(data) == 1.0
     assert disagree(data, "pair", "ZZ") == disagree(data, "pair", "XX") == 0
     for setting in ("ZZ", "XX"):
@@ -107,11 +109,19 @@ def test_sending_a_job():
             """Returns everything run_ibm.py said."""
             ibm.instances.return_value = [{"crn": "crn-1", "plan": plan}]
             said = io.StringIO()
-            with (patch.multiple(run_ibm, DATA=folder, BUILD=folder, WAITING=waiting,
-                                 QiskitRuntimeService=lambda: ibm, SamplerV2=sampler),
-                  patch("builtins.input", return_value=typed),
-                  patch.object(sys, "argv", ["run_ibm.py", *options]),
-                  contextlib.redirect_stdout(said)):
+            with (
+                patch.multiple(
+                    run_ibm,
+                    DATA=folder,
+                    BUILD=folder,
+                    WAITING=waiting,
+                    QiskitRuntimeService=lambda: ibm,
+                    SamplerV2=sampler,
+                ),
+                patch("builtins.input", return_value=typed),
+                patch.object(sys, "argv", ["run_ibm.py", *options]),
+                contextlib.redirect_stdout(said),
+            ):
                 try:
                     run_ibm.main()
                 except SystemExit as stop:
@@ -147,8 +157,12 @@ def test_sending_a_job():
 
 def test_newest_real_file():
     """By the date in the name. File times are all the same after a git clone."""
-    names = ["real_2026-02-01.json", "real_2026-01-31_10.json",
-             "real_2026-01-31_2.json", "real_2026-01-31.json"]  # newest first
+    names = [
+        "real_2026-02-01.json",
+        "real_2026-01-31_10.json",
+        "real_2026-01-31_2.json",
+        "real_2026-01-31.json",
+    ]  # newest first
     with tempfile.TemporaryDirectory() as folder:
         assert newest_real(Path(folder)) is None
         for age, name in reversed(list(enumerate(names))):
@@ -163,8 +177,7 @@ def test_no_plan_beats_75_percent():
     best = 0
     for plan in itertools.product([0, 1], repeat=6):
         answer = [dict(X=plan[0], Y=plan[1]), dict(X=plan[2], Y=plan[3]), dict(X=plan[4], Y=plan[5])]
-        wins = sum((answer[0][q[0]] ^ answer[1][q[1]] ^ answer[2][q[2]]) == (q != "XXX")
-                   for q in GHZ_SETTINGS)
+        wins = sum((answer[0][q[0]] ^ answer[1][q[1]] ^ answer[2][q[2]]) == (q != "XXX") for q in GHZ_SETTINGS)
         best = max(best, wins / 4)
     print(f"  best of all 64 plans wins {best:.2f}")
     assert best == 0.75
@@ -191,7 +204,8 @@ def test_header_round_trip():
         return
     BUILD.mkdir(exist_ok=True)
     (BUILD / "round_trip.h").write_text(make_header(SIMULATED, "simulated.json"), encoding="utf-8")
-    (BUILD / "round_trip.cpp").write_text("""
+    (BUILD / "round_trip.cpp").write_text(
+        """
         #include "round_trip.h"
         #include <stdio.h>
         int main() {
@@ -199,15 +213,21 @@ def test_header_round_trip():
           for (int spy = 0; spy < 2; spy++) for (int a = 0; a < 2; a++) for (int b = 0; b < 2; b++) {
             for (int i = 0; i < QM_SHOTS; i++) putchar('0' + qmPair(spy, a, b, i)); puts(""); }
           printf("%d %s %s\\n", QM_IS_REAL, QM_CARDS[1].chip, qmGhz(2, QM_SHOTS + 5) == qmGhz(2, 5) ? "wraps" : "BAD");
-        }""", encoding="utf-8")
+        }""",
+        encoding="utf-8",
+    )
     exe = BUILD / "round_trip.exe"
-    subprocess.run([*compiler, "-Wall", "-Wextra", "-Werror", "-o", str(exe),
-                    str(BUILD / "round_trip.cpp")], check=True)
+    subprocess.run(
+        [*compiler, "-Wall", "-Wextra", "-Werror", "-o", str(exe), str(BUILD / "round_trip.cpp")], check=True
+    )
     got = subprocess.run([str(exe)], capture_output=True, text=True, check=True).stdout.split("\n")
 
     want = [SIMULATED["ghz"][s] for s in GHZ_SETTINGS]
-    want += ["".join(str(int(d) & 3) for d in SIMULATED[g][s])  # the bots do not store Eve's note
-             for g in ("pair", "pair_spy") for s in PAIR_SETTINGS]
+    want += [
+        "".join(str(int(d) & 3) for d in SIMULATED[g][s])  # the bots do not store Eve's note
+        for g in ("pair", "pair_spy")
+        for s in PAIR_SETTINGS
+    ]
     assert got[:12] == want
     assert got[12] == "0 SIMULATED wraps"
     print(f"  {sum(map(len, want))} shots read back from C++, all equal")

@@ -1,8 +1,8 @@
 """Pack one results file into firmware/qubitmen/quantum_data.h for the bots.
 
-    python make_header.py                          newest real_*.json,
-                                                   or simulated.json if there is none
-    python make_header.py data/simulated.json      a file you choose
+python make_header.py                          newest real_*.json,
+                                               or simulated.json if there is none
+python make_header.py data/simulated.json      a file you choose
 """
 
 import json
@@ -80,7 +80,7 @@ def pack(shots, width):
 
 
 def c_array(data):
-    lines = [",".join(map(str, data[i:i + 32])) for i in range(0, len(data), 32)]
+    lines = [",".join(map(str, data[i : i + 32])) for i in range(0, len(data), 32)]
     return "{\n" + ",\n".join(lines) + "}"
 
 
@@ -88,8 +88,7 @@ def make_header(data, file):
     shots = data["shots"]
     if not 0 < shots <= 21845 or shots % 8:  # 3 bits x 21845 still fits in 16 bits
         raise ValueError("shots must be a multiple of 8, and at most 21840")
-    for group, settings in [("ghz", GHZ_SETTINGS), ("pair", PAIR_SETTINGS),
-                            ("pair_spy", PAIR_SETTINGS)]:
+    for group, settings in [("ghz", GHZ_SETTINGS), ("pair", PAIR_SETTINGS), ("pair_spy", PAIR_SETTINGS)]:
         for setting in settings:
             if len(data[group][setting]) != shots:
                 raise ValueError(f"{group} {setting} does not have {shots} shots")
@@ -101,16 +100,28 @@ def make_header(data, file):
     pair = [[pack(data[g][s], 2) for s in PAIR_SETTINGS] for g in ("pair", "pair_spy")]
     return TEMPLATE.format(
         file=file,
-        honesty=("REAL results, measured on a quantum chip." if real else
-                 "SIMULATED results. These did not come from a quantum chip."),
-        is_real=int(real), source="REAL" if real else "SIMULATED",
-        backend=data["backend"], job=data["job"], date=data["date"], shots=shots,
-        cards=",\n".join('  {{"{}", {}, {:.1f}f, {:.1f}f, {:.5f}f}}'.format(
-            c["chip"], c["qubit"], c["t1_us"], c["t2_us"], c["readout_error"])
-            for c in data["cards"]),
-        ghz_bytes=len(ghz[0]), ghz=",\n".join(map(c_array, ghz)),
+        honesty=(
+            "REAL results, measured on a quantum chip."
+            if real
+            else "SIMULATED results. These did not come from a quantum chip."
+        ),
+        is_real=int(real),
+        source="REAL" if real else "SIMULATED",
+        backend=data["backend"],
+        job=data["job"],
+        date=data["date"],
+        shots=shots,
+        cards=",\n".join(
+            '  {{"{}", {}, {:.1f}f, {:.1f}f, {:.5f}f}}'.format(
+                c["chip"], c["qubit"], c["t1_us"], c["t2_us"], c["readout_error"]
+            )
+            for c in data["cards"]
+        ),
+        ghz_bytes=len(ghz[0]),
+        ghz=",\n".join(map(c_array, ghz)),
         pair_bytes=len(pair[0][0]),
-        pair=",\n".join("{" + ",\n".join(map(c_array, spy)) + "}" for spy in pair))
+        pair=",\n".join("{" + ",\n".join(map(c_array, spy)) + "}" for spy in pair),
+    )
 
 
 def newest_real(folder):
@@ -118,9 +129,11 @@ def newest_real(folder):
 
     Goes by the name, because a git clone gives every file the same time.
     """
+
     def date_then_number(path):
         _, day, number = (path.stem + "_1").split("_")[:3]
         return day, int(number)
+
     return max(folder.glob("real_*.json"), key=date_then_number, default=None)
 
 
@@ -132,5 +145,7 @@ if __name__ == "__main__":
     data = json.loads(source.read_text(encoding="utf-8"))
     HEADER.parent.mkdir(parents=True, exist_ok=True)
     HEADER.write_text(make_header(data, source.name), encoding="utf-8", newline="\n")
-    print(f"{source.name} ({data['source']}) -> firmware/qubitmen/{HEADER.name}, "
-          f"{HEADER.stat().st_size} bytes of text")
+    print(
+        f"{source.name} ({data['source']}) -> firmware/qubitmen/{HEADER.name}, "
+        f"{HEADER.stat().st_size} bytes of text"
+    )
