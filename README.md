@@ -1,64 +1,71 @@
 # QubitMen
 
-Three small desk robots that play games with stored results from a quantum computer.
+Three small desk robots that play games with stored results from quantum circuits. You can print, solder and build them yourself.
 
 ![Ally, Bo and Eve](images/group.png)
 
 | | Looks | Character | Size (W x H x D) |
 |---|---|---|---|
-| **Ally** | tall, white | wide awake, answers first | 64 x 107 x 54 mm |
-| **Bo** | wide, blue-grey | half asleep, answers when ready | 98 x 73 x 58 mm |
-| **Eve** | small, orange | always listening | 56 x 62 x 54 mm |
+| **Ally** | tall, white | wide awake, answers first | 70 x 113 x 60 mm |
+| **Bo** | wide, blue-grey | half asleep, answers when ready | 104 x 79 x 60 mm |
+| **Eve** | small, orange | always listening | 62 x 70 x 60 mm |
+
+> **This is a new design that nobody has built yet.** Everything was checked on a computer. If you build one, you are the first: start with one bot, and please [tell us how it went](https://github.com/QubitMan-hub/QubitMen/issues/new/choose).
 
 ## What they do
 
-- **Mind-Meld (all three).** Each bot gets a secret question and must answer without talking to the others. People who only agree a plan beforehand win at most 75% of rounds on average. The bots, using quantum results, win about 95% in our simulation. You play first, then they do.
-- **Spy Check (Ally and Bo).** They compare matching answers. Put Eve between them and about a quarter of the answers stop matching, so they know someone was listening.
-- **Birth card.** Each bot belongs to one qubit on one chip. That qubit's measured numbers decide how sleepy or fib-prone the bot is.
+- **Mind-Meld (all three).** Each bot gets a secret question and must answer without talking to the others. People who only agree on a plan beforehand win at most 75% of rounds on average. The bots, with their stored results, win about 95% in our simulation. You play first, then they do.
+- **Spy Check (Ally and Bo).** They compare answers that should match. Put Eve between them and about a quarter stop matching, so they know that someone was listening.
+- **Birth card.** Each bot belongs to one qubit on one chip. The numbers of that qubit decide how sleepy the bot is, and how often it fibs.
+
+They also have moods, react to touch and turn on their feet. Ally and Bo notice when they stand side by side.
+
+## Build your own
+
+| | |
+|---|---|
+| Cost | about ₹7,240 for all three, with 12% spare ([parts list](docs/BOM.md), prices from Indian shops) |
+| 3D printer | any with a 220 x 220 mm bed; 359 g of PLA, about 34 hours at ordinary speed |
+| Skills | soldering through holes and onto small modules, using a multimeter |
+| Circuit board | made by a factory from [one zip file](hardware/brain_board) |
+
+**Start here: [docs/BUILD.md](docs/BUILD.md)**, the whole way from the first order to the first game.
+
+Each bot has a picture booklet, like the ones that come with building bricks: one step at a time, with the parts for each step.
+
+| [![Ally](images/manual_ally.png)](docs/manual/ally.pdf) | [![Bo](images/manual_bo.png)](docs/manual/bo.pdf) | [![Eve](images/manual_eve.png)](docs/manual/eve.pdf) |
+|:---:|:---:|:---:|
+| [Ally's booklet](docs/manual/ally.pdf) | [Bo's booklet](docs/manual/bo.pdf) | [Eve's booklet](docs/manual/eve.pdf) |
+
+![Four pages from the booklets](images/manual_steps.png)
+
+All three have the same back with the same electronics, and you buy only one size of screw:
+
+<img src="images/inside.png" alt="The back of Eve with the battery, boards, motor and speaker" width="520">
 
 ## What is real, and what is not
 
-- There are **no qubits inside** the bots. They replay stored measurement results, using each one once.
-- The results in this repository today are **SIMULATED**, and the bots say so. You can replace them with real ones from a free IBM Quantum account: see [quantum/README.md](quantum/README.md).
+- There are **no qubits inside** the bots. They replay stored measurement results, and use each one once.
+- The results in this project today are **SIMULATED**, and the bots say so. You can replace them with real ones from a free IBM Quantum account: [quantum/README.md](quantum/README.md).
 - Spy Check is a demonstration, not real security.
 
-## Status
+## How far it is tested
 
-| Part | State |
+| Part | Checked | Not done yet |
+|---|---|---|
+| 3D parts | fit, room for wires, order of assembly, slicing; all on a computer | printing |
+| Circuit board | the factory files, against a list of connections written by hand | making one |
+| Booklets | drawn from the 3D files; the wires in the face compared with their cut lengths | building a bot with them |
+| Bot program | game rules and a pretend board on a computer; compiles for the ESP32-C3 | running on a real bot |
+| Quantum tools | with simulated results | running on a real quantum computer |
+
+## What is in here
+
+| Folder | Contents |
 |---|---|
-| 3D files | Designed; checked on the computer for fit, assembly order and slicing, then reviewed twice. **Not printed yet.** |
-| Electronics | Planned from datasheets. **Not built yet.** |
-| Bot software | Game rules tested on a computer; the first build for the real board worked. **Not run on a real bot yet.** |
-| Quantum tools | Tested with simulated results. **Not run on a real quantum computer yet.** |
+| [docs](docs) | [build guide](docs/BUILD.md), [parts list](docs/BOM.md), [printing](docs/PRINTING.md), [wiring](docs/WIRING.md), [booklets](docs/manual) |
+| [hardware](hardware) | [files ready to print](hardware/plates), [single parts](hardware/stl), [STEP files](hardware/step) for any CAD program, [their source](hardware/cad), [circuit board](hardware/brain_board) |
+| [firmware](firmware) | the program on the bots, and its tests |
+| [quantum](quantum) | the circuits, and the tools that make the stored results |
 
-Please print the fit test and build one bot before making all three.
-
-## Where things are
-
-| Folder | What is in it |
-|---|---|
-| [docs/PRINTING.md](docs/PRINTING.md) | Send this to whoever prints the parts |
-| [docs/BUILD.md](docs/BUILD.md) | Step-by-step build |
-| [docs/WIRING.md](docs/WIRING.md) | One wiring plan for all three |
-| [docs/BOM.md](docs/BOM.md) | Parts, prices and shops (India) |
-| [hardware/plates](hardware/plates) | One 3MF file per print job |
-| [hardware/stl](hardware/stl), [hardware/step](hardware/step) | Single parts, and CAD files you can edit in any CAD program |
-| [hardware/cad](hardware/cad) | The source of every part, in Python |
-| [firmware](firmware) | The software on the bots |
-| [quantum](quantum) | Makes the stored results |
-
-![Inside](images/inside.png)
-
-## Changing the design
-
-All sizes are at the top of `hardware/cad/qubitmen.py`.
-
-```
-python -m venv .venv
-.venv/Scripts/pip install build123d trimesh manifold3d lxml networkx
-.venv/Scripts/python hardware/cad/qubitmen.py
-.venv/Scripts/python hardware/cad/check_fit.py ally
-.venv/Scripts/python hardware/cad/make_plates.py
-```
-
-`check_fit.py` tells you if any two parts touch, if every part can really be put in, if the loaded rack still slides in, and if the body still turns on its foot.
+To change the design or run the tests, see [CONTRIBUTING.md](CONTRIBUTING.md).

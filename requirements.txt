@@ -1,0 +1,14 @@
+# To change the design: 3D parts, circuit board, booklets. Tested on Windows 11 with Python 3.14.
+# You do not need any of this to build the bots. The quantum tools have their own list in quantum/.
+build123d==0.15.0
+trimesh==5.2.6
+manifold3d==4.0.0
+lxml==6.2.1
+networkx==3.7
+shapely==2.2.0
+numpy==2.5.5
+matplotlib==3.11.2
+pillow==13.0.0
+moderngl==5.13.0
+gerbonara==1.6.3
+ziglang==0.17.1
