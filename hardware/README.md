@@ -9,6 +9,5 @@
 | [`BOM.csv`](BOM.csv) | the [parts list](../docs/BOM.md) as a table | open it in a spreadsheet |
 | [`cad`](cad) | the source of the 3D design, and the programs that check and pack it | change the design: see [CONTRIBUTING.md](../CONTRIBUTING.md) |
 | `make_bom.py` | writes the parts list | change a price or a part |
-| `print_profile.ini`, `slice_plates.sh` | the settings and the script of our test slicing in PrusaSlicer | check that every plate still slices |
 
 All sizes are in millimetres.

@@ -1,3 +1,4 @@
+local/
 .tools/
 .venv/
 __pycache__/
