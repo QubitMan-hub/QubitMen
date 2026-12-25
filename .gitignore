@@ -9,3 +9,4 @@ build/
 secrets.h
 .env
 *.blend1
+hardware/brain_board/factory_files/
